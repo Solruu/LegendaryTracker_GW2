@@ -6424,8 +6424,7 @@ const SOURCES_DB = {
       "name": "Glob of Condensed Spirit Energy",
       "needed_for": [
         "gift_of_competitive_dedication",
-        "gift_of_war_dedication",
-        "warbringer"
+        "gift_of_war_dedication"
       ],
       "qty": {
         "gift_of_war_dedication": 1,
@@ -6434,11 +6433,15 @@ const SOURCES_DB = {
       "farmable": true,
       "sources": [
         {
-          "type": "drop",
+          "type": "vendor",
+          "npc": "Legendary Commander War Razor (McM), Legendary Retired Commander Burn Razor (Armistice Bastion), Ascended Armor League Vendor / League Armor Vendor (Hall of Memories)",
           "tip": {
-            "fr": "Drop McM (rare). Liste non exhaustive : le tableau wiki est long et trié alphabétiquement.",
-            "en": "Drop WvW (rare). Non-exhaustive: the wiki table is long and alphabetically sorted."
-          }
+            "fr": "Achat pour 100 Spirit Shards chez l'un des quatre vendeurs (HoT requis). Seule voie d'obtention listée par le wiki.",
+            "en": "Bought for 100 Spirit Shards from any of the four vendors (HoT required). The only acquisition route the wiki lists."
+          },
+          "verified": true,
+          "checked": "2026-11-30",
+          "ref": "ressources/wiki/glob_of_condensed_spirit_energy.html, Acquisition"
         }
       ],
       "kind": "acquire",
@@ -6480,12 +6483,8 @@ const SOURCES_DB = {
     },
     "testimony_of_heroics": {
       "name": "Testimony of Heroics",
-      "needed_for": [
-        "warbringer"
-      ],
-      "qty": {
-        "warbringer": 250
-      },
+      "needed_for": [],
+      "qty": {},
       "farmable": true,
       "sources": [
         {
@@ -12817,7 +12816,8 @@ const SOURCES_DB = {
       "farmable": true,
       "qty": {
         "augurs_stone": 20,
-        "bloodstone_shard": 200
+        "bloodstone_shard": 200,
+        "glob_condensed_spirit_energy": 100
       },
       "sources": [
         {
@@ -12838,7 +12838,8 @@ const SOURCES_DB = {
       "ref": "gw2_currencies_ref : devise 23",
       "needed_for": [
         "augurs_stone",
-        "bloodstone_shard"
+        "bloodstone_shard",
+        "glob_condensed_spirit_energy"
       ]
     },
     "dragonsblood_weapons": {
@@ -97163,8 +97164,8 @@ const SOURCES_DB = {
         "memory_breakdown": "250 (Gift of Conquering) + 500 (Essence of Carnage)",
         "badges_of_honor": 1250,
         "badges_breakdown": "1000 (Essence of Strategy) + 250 (Commander's Compendium)",
-        "testimony_jade_heroics": 500,
-        "jade_note": "Essence of Animosity — wallet ID 65 (Testimony of Jade Heroics, PAS 82=Castoran ni 36=Desert)",
+        "testimony_castoran_heroics": 500,
+        "castoran_note": "Essence of Animosity — 500 Testimony of Castoran Heroics (ID portefeuille 82), d'après la liste de matériaux du wiki (ressources/wiki/warbringer.html, capture 2026-09-06).",
         "gift_of_battle": 4,
         "mystic_clovers": 77,
         "vision_crystals": 2,
