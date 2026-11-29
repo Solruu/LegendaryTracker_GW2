@@ -5205,6 +5205,20 @@
   "aretes_table": []
  },
  {
+  "page": "badge_of_honor",
+  "titre": "Badge of Honor",
+  "api_id": 81603,
+  "table_materiaux": false,
+  "recettes": [],
+  "couts_vendeur": [
+   {
+    "objet": "Skirmish_Chest",
+    "qty": 1
+   }
+  ],
+  "aretes_table": []
+ },
+ {
   "page": "bag_of_cassava_flour",
   "titre": "Bag of Cassava Flour",
   "api_id": 74242,
@@ -11775,6 +11789,15 @@
     "qty": 3
    }
   ],
+  "aretes_table": []
+ },
+ {
+  "page": "currency",
+  "titre": "Currency",
+  "api_id": null,
+  "table_materiaux": false,
+  "recettes": [],
+  "couts_vendeur": [],
   "aretes_table": []
  },
  {
@@ -32498,6 +32521,15 @@
   ]
  },
  {
+  "page": "legendary_spike",
+  "titre": "Legendary Spike",
+  "api_id": 81296,
+  "table_materiaux": false,
+  "recettes": [],
+  "couts_vendeur": [],
+  "aretes_table": []
+ },
+ {
   "page": "legendary_trunk",
   "titre": "Legendary Trunk",
   "api_id": 95087,
@@ -44121,6 +44153,15 @@
   "aretes_table": []
  },
  {
+  "page": "skirmish_reward_track",
+  "titre": "Skirmish reward track",
+  "api_id": null,
+  "table_materiaux": false,
+  "recettes": [],
+  "couts_vendeur": [],
+  "aretes_table": []
+ },
+ {
   "page": "slab_of_poultry_meat",
   "titre": "Slab of Poultry Meat",
   "api_id": 24360,
@@ -47602,6 +47643,32 @@
   "table_materiaux": false,
   "recettes": [],
   "couts_vendeur": [],
+  "aretes_table": []
+ },
+ {
+  "page": "testimony_of_castoran_heroics",
+  "titre": "Testimony of Castoran Heroics",
+  "api_id": 106443,
+  "table_materiaux": false,
+  "recettes": [],
+  "couts_vendeur": [
+   {
+    "objet": "Proof_of_Heroics",
+    "qty": 1
+   },
+   {
+    "objet": "Skirmish_Chest",
+    "qty": 1
+   },
+   {
+    "objet": "Testimony_of_Desert_Heroics",
+    "qty": 1
+   },
+   {
+    "objet": "Testimony_of_Jade_Heroics",
+    "qty": 1
+   }
+  ],
   "aretes_table": []
  },
  {

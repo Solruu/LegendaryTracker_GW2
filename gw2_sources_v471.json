@@ -3460,14 +3460,15 @@
         {
           "type": "wvw_reward_track",
           "tip": {
-            "fr": "Compléter le reward track « Gift of Battle » en McM. ~5-6 soirées. Aussi disponible via le reward track PvP « Gift of Battle ».",
-            "en": "Complete the 'Gift of Battle' reward track in WvW. ~5-6 evenings. Also available via PvP 'Gift of Battle' reward track."
-          }
+            "fr": "Piste de récompense « Gift of Battle » — McM uniquement (palier 8, 40e et dernière récompense). Ne se vend plus : l'achat à 500 Badges of Honor est historique.",
+            "en": "'Gift of Battle' item reward track — WvW only (tier 8, 40th and last reward). No longer sold: the 500 Badges of Honor vendor is historical."
+          },
+          "verified": true,
+          "checked": "2026-11-29",
+          "ref": "ressources/wiki/gift_of_battle.html, Acquisition (vendeur Battle Master à 500 Badges of Honor : historique, indisponible)"
         }
       ],
       "qty": {
-        "the_ascension": 1,
-        "ad_infinitum": 1,
         "gift_of_conquering": 4,
         "gift_of_the_mists": 1,
         "gift_of_mastery": 1,
@@ -5394,12 +5395,9 @@
       "apiId": 93146,
       "needed_for": [
         "gift_of_the_mistwalker",
-        "war_commendation",
-        "warbringer"
+        "war_commendation"
       ],
       "qty": {
-        "conflux": 99,
-        "warbringer": 100,
         "gift_of_the_mistwalker": 2,
         "war_commendation": 1
       },
@@ -5641,8 +5639,7 @@
       "qty": {
         "essence_of_strategy": 1000,
         "certificate_of_honor": 500,
-        "commanders_wings_of_war": 250,
-        "gift_of_battle": 500
+        "commanders_wings_of_war": 250
       },
       "farmable": true,
       "sources": [
@@ -5665,8 +5662,7 @@
       "needed_for": [
         "certificate_of_honor",
         "commanders_wings_of_war",
-        "essence_of_strategy",
-        "gift_of_battle"
+        "essence_of_strategy"
       ]
     },
     "ascended_shard_of_glory": {
@@ -11390,9 +11386,12 @@
         {
           "type": "mystic_forge",
           "tip": {
-            "fr": "MF : Gift of Battle + Gift of War + Gift of Glory + Gift of Competitive Maintenance (composants McM/PvP).",
-            "en": "MF: Gift of Battle + Gift of War + Gift of Glory + Gift of Competitive Maintenance (WvW/PvP components)."
-          }
+            "fr": "MF : 1 de chacune des 4 Mystic Essences — Strategy, Animosity, Carnage, Annihilation (aucun Gift of Battle).",
+            "en": "MF: 1 each of the 4 Mystic Essences — Strategy, Animosity, Carnage, Annihilation (no Gift of Battle)."
+          },
+          "verified": true,
+          "checked": "2026-11-29",
+          "ref": "ressources/wiki/gift_of_warfare.html, Acquisition > Recipe"
         }
       ],
       "qty": {
@@ -21023,11 +21022,9 @@
       "kind": "acquire",
       "farmable": true,
       "qty": {
-        "gift_of_the_mistwalker": 40,
-        "conflux": 1
+        "gift_of_the_mistwalker": 40
       },
       "needed_for": [
-        "conflux",
         "gift_of_the_mistwalker"
       ],
       "sources": [

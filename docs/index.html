@@ -4332,14 +4332,15 @@ const SOURCES_DB = {
         {
           "type": "wvw_reward_track",
           "tip": {
-            "fr": "Compléter le reward track « Gift of Battle » en McM. ~5-6 soirées. Aussi disponible via le reward track PvP « Gift of Battle ».",
-            "en": "Complete the 'Gift of Battle' reward track in WvW. ~5-6 evenings. Also available via PvP 'Gift of Battle' reward track."
-          }
+            "fr": "Piste de récompense « Gift of Battle » — McM uniquement (palier 8, 40e et dernière récompense). Ne se vend plus : l'achat à 500 Badges of Honor est historique.",
+            "en": "'Gift of Battle' item reward track — WvW only (tier 8, 40th and last reward). No longer sold: the 500 Badges of Honor vendor is historical."
+          },
+          "verified": true,
+          "checked": "2026-11-29",
+          "ref": "ressources/wiki/gift_of_battle.html, Acquisition (vendeur Battle Master à 500 Badges of Honor : historique, indisponible)"
         }
       ],
       "qty": {
-        "the_ascension": 1,
-        "ad_infinitum": 1,
         "gift_of_conquering": 4,
         "gift_of_the_mists": 1,
         "gift_of_mastery": 1,
@@ -6266,12 +6267,9 @@ const SOURCES_DB = {
       "apiId": 93146,
       "needed_for": [
         "gift_of_the_mistwalker",
-        "war_commendation",
-        "warbringer"
+        "war_commendation"
       ],
       "qty": {
-        "conflux": 99,
-        "warbringer": 100,
         "gift_of_the_mistwalker": 2,
         "war_commendation": 1
       },
@@ -6513,8 +6511,7 @@ const SOURCES_DB = {
       "qty": {
         "essence_of_strategy": 1000,
         "certificate_of_honor": 500,
-        "commanders_wings_of_war": 250,
-        "gift_of_battle": 500
+        "commanders_wings_of_war": 250
       },
       "farmable": true,
       "sources": [
@@ -6537,8 +6534,7 @@ const SOURCES_DB = {
       "needed_for": [
         "certificate_of_honor",
         "commanders_wings_of_war",
-        "essence_of_strategy",
-        "gift_of_battle"
+        "essence_of_strategy"
       ]
     },
     "ascended_shard_of_glory": {
@@ -12262,9 +12258,12 @@ const SOURCES_DB = {
         {
           "type": "mystic_forge",
           "tip": {
-            "fr": "MF : Gift of Battle + Gift of War + Gift of Glory + Gift of Competitive Maintenance (composants McM/PvP).",
-            "en": "MF: Gift of Battle + Gift of War + Gift of Glory + Gift of Competitive Maintenance (WvW/PvP components)."
-          }
+            "fr": "MF : 1 de chacune des 4 Mystic Essences — Strategy, Animosity, Carnage, Annihilation (aucun Gift of Battle).",
+            "en": "MF: 1 each of the 4 Mystic Essences — Strategy, Animosity, Carnage, Annihilation (no Gift of Battle)."
+          },
+          "verified": true,
+          "checked": "2026-11-29",
+          "ref": "ressources/wiki/gift_of_warfare.html, Acquisition > Recipe"
         }
       ],
       "qty": {
@@ -21895,11 +21894,9 @@ const SOURCES_DB = {
       "kind": "acquire",
       "farmable": true,
       "qty": {
-        "gift_of_the_mistwalker": 40,
-        "conflux": 1
+        "gift_of_the_mistwalker": 40
       },
       "needed_for": [
-        "conflux",
         "gift_of_the_mistwalker"
       ],
       "sources": [
@@ -104964,9 +104961,9 @@ const LEGENDARIES = {
       { id: "tickets", name: "Skirmish Claim Tickets", required: 1850, icon: "SK", apiId: 26 }, // v264 : Mist Band par la voie fractales (choix « mode de jeu ») ; McM = 2 200
       { id: "memory", name: "Memory of Battle", required: 1750, icon: "MB", apiId: 71581 },
       { id: "castoran", name: "Testimony of Castoran Heroics", required: 750, icon: "CH", apiId: 82 },
-      { id: "badges", name: "Badge of Honor", required: 4000, icon: "BH", apiId: 15 },
+      { id: "badges", name: "Badge of Honor", required: 1500, icon: "BH", apiId: 15 },
     ],
-    currencyNote: { fr: "⚠ Correction v50 : la recette actuelle exige des Testimonies of JADE Heroics (le compteur pointait sur les Castoran). Les Jade ne sont plus obtenables depuis VoE — voir la note détaillée côté Warbringer ; les deux variantes sont suivies en attendant l'alignement d'ArenaNet. Badge of Honor corrigé 1500→4000 (11/09/2026) : Gift of Battle (5x) porte 500 Badge of Honor chacun, non compté avant que sa page ne soit capturée.", en: "⚠ v50 fix: the current recipe requires Testimonies of JADE Heroics (the counter was pointing at Castoran). Jade can no longer be obtained since VoE — see the detailed note on Warbringer; both variants are tracked pending ArenaNet's alignment. Badge of Honor corrected 1500→4000 (09/11/2026): Gift of Battle (5x) carries 500 Badge of Honor each, uncounted before its page was captured." },
+    currencyNote: { fr: "Badge of Honor ramené à 1 500 (29/11/2026) : le Gift of Battle ne coûte plus de badges — l'achat à 500 Badges of Honor est historique, il ne s'obtient que par sa piste de récompense McM (gift_of_battle.html). Chiffre identique au tableau « Required currencies » du wiki (conflux.html). Testimonies : Castoran, comme l'indique ce même tableau.", en: "Badge of Honor back to 1,500 (11/29/2026): Gift of Battle no longer costs badges — the 500 Badges of Honor vendor is historical; it only comes from its WvW reward track (gift_of_battle.html). Matches the wiki's « Required currencies » table (conflux.html). Testimonies: Castoran, as that same table states." },
     metas: [],
     wvwActivities: [
       { id: "skirmish", name: { fr: "Piste de récompenses d'escarmouche", en: "Skirmish Reward Track" }, icon: "SR",
@@ -104999,10 +104996,10 @@ const LEGENDARIES = {
     currencies: [
       { id: "tickets", name: "Skirmish Claim Tickets", required: 2800, icon: "SK", apiId: 26 },
       { id: "memory",  name: "Memory of Battle",       required: 750,  icon: "MB", apiId: 71581 },
-      { id: "badges",  name: "Badge of Honor",         required: 3250, icon: "BH", apiId: 15 },
+      { id: "badges",  name: "Badge of Honor",         required: 1250, icon: "BH", apiId: 15 },
       { id: "castoran", name: "Testimony of Castoran Heroics", required: 500, icon: "CH", apiId: 82 },
     ],
-    currencyNote: { fr: "⚠ Testimonies : les Jade (ère EoD) ne sont PLUS obtenables depuis VoE — les rank-ups McM donnent des Castoran, mais les vendeurs (Dugan, War Razor) exigent encore des Jade (incohérence signalée aux forums depuis fév. 2026, non corrigée en avril). Les deux compteurs sont suivis : si ArenaNet aligne la recette sur Castoran, le second prend le relais. Badge of Honor corrigé 1250→3250 (11/09/2026) : Gift of Battle (4x) porte 500 Badge of Honor chacun, non compté avant que sa page ne soit capturée.", en: "⚠ Testimonies: Jade (EoD era) can NO LONGER be obtained since VoE — WvW rank-ups grant Castoran, but vendors (Dugan, War Razor) still demand Jade (inconsistency reported on the forums since Feb 2026, unfixed as of April). Both counters are tracked: if ArenaNet aligns the recipe to Castoran, the second one takes over. Badge of Honor corrected 1250→3250 (09/11/2026): Gift of Battle (4x) carries 500 Badge of Honor each, uncounted before its page was captured." },
+    currencyNote: { fr: "Badge of Honor ramené à 1 250 (29/11/2026) : 1 000 (Essence of Strategy) + 250 (Commander's Compendium) ; le Gift of Battle ne coûte plus de badges, l'achat à 500 Badges of Honor est historique (gift_of_battle.html). Testimonies : Castoran — Essence of Animosity coûte 500 Testimony of Castoran Heroics dans la liste de matériaux du wiki (warbringer.html). Prérequis : rang McM 350 et Commander's Compendium (300 po + 250 badges).", en: "Badge of Honor back to 1,250 (11/29/2026): 1,000 (Essence of Strategy) + 250 (Commander's Compendium); Gift of Battle no longer costs badges, the 500 Badges of Honor vendor is historical (gift_of_battle.html). Testimonies: Castoran — Essence of Animosity costs 500 Testimony of Castoran Heroics in the wiki's material list (warbringer.html). Prerequisite: WvW rank 350 and Commander's Compendium (300 g + 250 badges)." },
     metas: [],
     requirements: {
       unit: { fr: "dos", en: "back" }, unitTotal: 1, cible: "warbringer",

@@ -916,7 +916,7 @@ les quatre suites sont sous le plafond et ne portent pas de lien « further resu
 | `legendary_mistforged_trunk.html` | Legendary Mistforged Trunk | article complet | 2026-09-24 |
 | `legendary_trunk.html` | Legendary Trunk | article complet | 2026-09-24 |
 | `shard_of_glory.html` | Shard of Glory | article complet | 2026-09-24 |
-| `wvw_skirmish_claim_ticket.html` | WvW Skirmish Claim Ticket | article complet | 2026-09-24 |
+| `wvw_skirmish_claim_ticket.html` | WvW Skirmish Claim Ticket | article complet | 2026-11-29 |
 | `catmanders_compendium.html` | Catmander's Compendium | article complet | 2026-09-24 |
 | `commanders_compendium.html` | Commander's Compendium | article complet | 2026-09-24 |
 | `gift_of_the_sun.html` | Gift of the Sun | article complet | 2026-09-24 |
@@ -2127,6 +2127,11 @@ les quatre suites sont sous le plafond et ne portent pas de lien « further resu
 | `legionnaire_crunchbone.html` | Legionnaire Crunchbone | article complet | 2026-11-15 |
 | `support_the_human_delegation.html` | Support the human delegation | article complet | 2026-11-15 |
 | `vanguard_lieutenant_viles.html` | Vanguard Lieutenant Viles | article complet | 2026-11-15 |
+| `badge_of_honor.html` | Badge of Honor | article complet | 2026-11-29 |
+| `currency.html` | Currency | article complet | 2026-11-29 |
+| `legendary_spike.html` | Legendary Spike | article complet | 2026-11-29 |
+| `skirmish_reward_track.html` | Skirmish reward track | article complet | 2026-11-29 |
+| `testimony_of_castoran_heroics.html` | Testimony of Castoran Heroics | article complet | 2026-11-29 |
 ## gw2efficiency/ — arbres de craft (gw2efficiency.com)
 
 Les arbres donnent les **quantités absolues par nœud**, pas des cascades
