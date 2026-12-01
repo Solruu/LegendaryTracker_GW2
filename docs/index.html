@@ -221,6 +221,8 @@ const I18N = {
     acces_source_manuel: "declared by hand",
     acces_source_inconnu: "unknown: sync, or tick what you own — nothing is hidden until then",
     acces_ecart_api: "The API overrode your manual declaration for: {liste}",
+    acces_api_brut: "API returned: {liste}",
+    acces_api_deduit: "implied: {liste} (Path of Fire includes Heart of Thorns)",
     acces_lw: "Living World",
     acces_lw_tout: "I own every season",
     acces_ext_HeartOfThorns: "Heart of Thorns",
@@ -471,6 +473,8 @@ const I18N = {
     acces_source_manuel: "déclaré à la main",
     acces_source_inconnu: "inconnues : synchronise, ou coche ce que tu possèdes — rien n'est masqué d'ici là",
     acces_ecart_api: "L'API a remplacé ta déclaration manuelle pour : {liste}",
+    acces_api_brut: "Rendu par l'API : {liste}",
+    acces_api_deduit: "déduit : {liste} (Path of Fire inclut Heart of Thorns)",
     acces_lw: "Living World",
     acces_lw_tout: "Je possède toutes les saisons",
     acces_ext_HeartOfThorns: "Heart of Thorns",
@@ -108080,6 +108084,20 @@ function metaDuCatalogue(cle) {
   };
 }
 
+// /v2/account.access ne dit pas tout ce que le compte possede. Le wiki
+// (API:2/account, lu le 01/12/2026) : « HeartOfThorns […] accounts that
+// recieve Heart of Thorns by purchasing Path of Fire will not have this flag
+// set » et « PathOfFire : this flag also implies that the account has access
+// to Heart of Thorns ». On complete donc la liste lue avant tout usage. La
+// liste brute reste gardee (gw2_access) et affichee, pour deboguer un drapeau
+// que l'API rendrait sous un autre nom.
+function normaliserAcces(brut) {
+  if (!Array.isArray(brut)) return null;
+  const s = new Set(brut);
+  if (s.has("PathOfFire")) s.add("HeartOfThorns");
+  return [...s];
+}
+
 function accesDeMeta(metaId) {
   return SOURCES_DB?.meta_events?.[metaId]?.acces ?? null;
 }
@@ -108755,9 +108773,12 @@ function GW2LegendaryTracker() {
   const [recettesCompte, setRecettesCompte] = useState(null);
   const [commander, setCommander] = useState(null);
   // Extensions lues sur le compte (/v2/account.access). null = jamais lues.
-  const [accesApi, setAccesApi] = useState(() => {
+  // `accesApiBrut` : la liste telle que l'API l'a rendue (affichee pour
+  // deboguer) ; `accesApi` : la meme, completee des acces implicites.
+  const [accesApiBrut, setAccesApiBrut] = useState(() => {
     try { const v = JSON.parse(localStorage.getItem("gw2_access") ?? "null"); return Array.isArray(v) ? v : null; } catch { return null; }
   });
+  const accesApi = React.useMemo(() => normaliserAcces(accesApiBrut), [accesApiBrut]);
   // Ce que le joueur declare a la main : les extensions quand l'API ne repond
   // pas, et les saisons de Living World, que l'API n'expose jamais.
   // Defaut : rien de coche — planifier une meta inaccessible coute plus cher
@@ -109295,7 +109316,7 @@ function GW2LegendaryTracker() {
       // remplacent toute declaration manuelle (l'ecart est signale a l'ecran).
       if (Array.isArray(data._access)) {
         try { localStorage.setItem("gw2_access", JSON.stringify(data._access)); } catch (_) {}
-        setAccesApi(data._access);
+        setAccesApiBrut(data._access);
       }
       if (data._gates) {
         try { localStorage.setItem("gw2_gates", JSON.stringify(data._gates)); } catch (_) {}
@@ -110375,6 +110396,14 @@ function GW2LegendaryTracker() {
                     <div style={{ fontSize: fs(10), color: "rgba(226,201,126,0.6)", marginBottom: "4px", fontFamily: "'Cinzel', serif" }}>
                       {t("acces_extensions")} — {viaApi ? t("acces_source_api") : extInconnues ? t("acces_source_inconnu") : t("acces_source_manuel")}
                     </div>
+                    {viaApi && (
+                      <div style={{ fontSize: fs(9), color: "rgba(226,201,126,0.45)", marginBottom: "4px", fontFamily: "monospace" }}>
+                        {t("acces_api_brut", { liste: (accesApiBrut ?? []).join(", ") || "—" })}
+                        {accesApi.length > accesApiBrut.length && (
+                          <> · {t("acces_api_deduit", { liste: accesApi.filter(e => !accesApiBrut.includes(e)).map(e => t(`acces_ext_${e}`)).join(", ") })}</>
+                        )}
+                      </div>
+                    )}
                     <div style={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
                       {ext.map(e => {
                         const on = viaApi ? accesApi.includes(e) : Boolean(accesManuel.ext?.[e]);
