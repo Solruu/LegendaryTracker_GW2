@@ -1392,14 +1392,15 @@ const LEGENDARIES = {
     icon: "UP",
     description: { fr: "Améliorations légendaires — swap libre de runes, sigils et relique sur tous les personnages", en: "Legendary upgrades — free rune, sigil and relic swapping across all characters" },
     resetType: "daily",
-    // Totaux pour l'objectif confort 6 runes + 2 sigils + 1 relique (recettes wiki vérifiées)
+    // Totaux au defaut des donnees : 1 cachet + 1 rune + 1 relique (sources v473).
+    // Le nombre affiche vient du moteur, qui lit le choix du joueur (v298).
     currencies: [
-      { id: "provisioner", name: "Provisioner Token",        required: 450,   icon: "PT", apiId: 29 },
-      { id: "lucent_pile", name: "Pile of Lucent Crystal",   required: 23250, icon: "LP", apiId: 89271 },
-      { id: "clovers",     name: "Mystic Clover",            required: 205,   icon: "MC", apiId: 19675 },
-      { id: "ectos",       name: "Glob of Ectoplasm",        required: 1050,  icon: "EC", apiId: 19721 },
+      { id: "provisioner", name: "Provisioner Token",        required: 150,   icon: "PT", apiId: 29 },
+      { id: "lucent_pile", name: "Pile of Lucent Crystal",   required: 20000, icon: "LP", apiId: 89271 },
+      { id: "clovers",     name: "Mystic Clover",            required: 75,   icon: "MC", apiId: 19675 },
+      { id: "ectos",       name: "Glob of Ectoplasm",        required: 400,  icon: "EC", apiId: 19721 },
       { id: "notes",       name: "Research Note",            required: 2500,  icon: "RN", apiId: 61 }, // relique : Gift of Research, 500 Hydrocatalytic a 5 notes (v408)
-      { id: "shards",      name: "Obsidian Shard",           required: 450,   icon: "OS", apiId: 19925 },
+      { id: "shards",      name: "Obsidian Shard",           required: 125,   icon: "OS", apiId: 19925 },
     ],
     requirements: [
       { title: { fr: "📋 Runes légendaires", en: "📋 Legendary Runes" },
@@ -2073,7 +2074,7 @@ const GT_GROUPS = [
   {
     // Le pack (upgrades_combined = 6 runes + 2 cachets + 1 relique) et les
     // trois unites s'excluent : cocher l'un decoche les autres (GT_EXCLUSIFS).
-    id: "upgrades", label: { fr: "Améliorations — le pack vaut 6 runes + 2 cachets + 1 relique", en: "Upgrades — the pack is 6 runes + 2 sigils + 1 relic" }, color: "#a3e635",
+    id: "upgrades", label: { fr: "Améliorations — le pack compte les cachets, runes et relique choisis dans l'onglet Composants", en: "Upgrades — the pack counts the sigils, runes and relic chosen in the Components tab" }, color: "#a3e635",
     ids: ["upgrades_combined", "legendary_rune", "legendary_sigil", "legendary_relic"], exclusive: true
   },
   {
@@ -2714,6 +2715,34 @@ function debitHebdo(cad) {
 // C'est ce que compte une sous-chaine (Henge d'Aurora) sans recopier ses prix.
 // Meme parametre cote Python (`totaux(..., perimetre=)`), compare par le test
 // de conformite.
+// v298 : nombre voulu de chaque membre d'un pack (Legendary Upgrades : cachets,
+// runes, relique), choisi par le joueur dans l'onglet Composants. Les donnees
+// (`composition`) donnent le defaut -- 1 de chaque depuis sources v473 -- et
+// restent la seule liste des membres : le choix ne fait que remplacer un
+// nombre, jamais ajouter un membre. Meme lecture partout (onglet, grand total,
+// monnaies), meme evenement de rafraichissement que les choix un-parmi-N.
+const COMPOSITION_KEY = "gw2_composition_v1";
+function lireComposition(cible) {
+  const base = SOURCES_DB?.legendaries?.[cible]?.composition;
+  if (!base) return null;
+  let choix = {};
+  try { choix = (JSON.parse(localStorage.getItem(COMPOSITION_KEY) ?? "null") ?? {})[cible] ?? {}; }
+  catch (_) { choix = {}; }
+  const out = {};
+  for (const [m, n] of Object.entries(base)) {
+    const v = choix[m];
+    out[m] = (Number.isInteger(v) && v >= 0) ? v : n;
+  }
+  return out;
+}
+function ecrireComposition(cible, membre, n) {
+  let all = {};
+  try { all = JSON.parse(localStorage.getItem(COMPOSITION_KEY) ?? "null") ?? {}; } catch (_) { all = {}; }
+  all[cible] = { ...(all[cible] ?? {}), [membre]: Math.max(0, Math.floor(n)) };
+  try { localStorage.setItem(COMPOSITION_KEY, JSON.stringify(all)); } catch (_) {}
+  try { window.dispatchEvent(new Event("gw2-alt-change")); } catch (_) {}
+}
+
 function computeGrandTotal(selectedIds, collectionsByLeg, piecesRestantes, perimetre) {
   const cc = SOURCES_DB?.craft_components ?? {};
   const dansPerimetre = (cle) => !perimetre || perimetre.includes(cle);
@@ -2721,13 +2750,13 @@ function computeGrandTotal(selectedIds, collectionsByLeg, piecesRestantes, perim
   // exemplaires d'autres cibles. « upgrades » etait dans ce cas et pesait ZERO
   // dans le grand total -- aucune cle qty ne le visait, et les cinq monnaies
   // affichees dans son onglet etaient codees en dur a cote, sans rien pour les
-  // tenir a jour. La composition (6 runes, 2 cachets, 1 relique) est declaree
+  // tenir a jour. La composition (membres et nombre par defaut) est declaree
   // dans les donnees et lue a l'identique par le moteur Python.
   const composes = [];
   const plats = [];
   for (const id of (selectedIds ?? [])) {
     const cible = SOURCES_ALIAS?.[id] ?? id;
-    const compo = perimetre ? null : SOURCES_DB?.legendaries?.[cible]?.composition;
+    const compo = perimetre ? null : lireComposition(cible);
     if (compo) composes.push(compo); else plats.push(id);
   }
   if (composes.length) {
@@ -6079,6 +6108,24 @@ export default function GW2LegendaryTracker() {
     catch (_) { return null; }
   }, [selectedLeg, toutesCollections, obsRemainingCount, altVersion]);
   const legTotals = legCalc?.totals ?? null;
+  // v298 : membres d'un pack, chacun calcule seul puis multiplie par le nombre
+  // voulu -- les racines de l'arbre, comme le fait la fusion du moteur.
+  const compoCible = SOURCES_ALIAS?.[selectedLeg] ?? selectedLeg;
+  const compoMembres = React.useMemo(() => {
+    const compo = lireComposition(compoCible);
+    if (!compo) return null;
+    return Object.entries(compo).map(([id, n]) => {
+      let calc = null;
+      try {
+        const part = computeGrandTotal([id], toutesCollections);
+        if (part) {
+          const fois = (o) => Object.fromEntries(Object.entries(o ?? {}).map(([k, v]) => [k, typeof v === "number" ? v * n : v]));
+          calc = { ...part, racines: fois(part.racines), totals: fois(part.totals) };
+        }
+      } catch (_) { calc = null; }
+      return { id, n, calc };
+    });
+  }, [compoCible, toutesCollections, altVersion]);
 
   const wpnCurrencies = React.useMemo(() => {
     if (!isWeapons || wpnLegIds.length === 0) return [];
@@ -8388,9 +8435,30 @@ export default function GW2LegendaryTracker() {
               (`components` + index inverse `needed_for`), qui ne disait ni
               combien ni sous quoi. Racines et descente = le calcul du moteur
               (legCalc) : un seul calcul. */}
-          {!legObtenu && legCalc && (
+          {!legObtenu && legCalc && !compoMembres && (
             <ArbreComposants calc={legCalc} stocks={gtStocks ?? {}} NX={NX} NXS={NXS} couleur={legColor} />
           )}
+          {/* v298 : un pack (Legendary Upgrades) se lit par membre, dans
+              l'ordre de ses donnees (cachets, runes, relique, comme l'onglet
+              Collections), chacun avec son nombre voulu. Le meme nombre
+              alimente le grand total et les monnaies (lireComposition). */}
+          {!legObtenu && compoMembres && compoMembres.map(({ id, n, calc }) => (
+            <div key={id} style={{ marginBottom: 10 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "10px 14px 4px" }}>
+                <div className="section-label" style={{ margin: 0, flex: 1 }}>
+                  {NX(SOURCES_DB?.legendaries?.[id]?.name ?? id.replace(/_/g, " "))}
+                </div>
+                <button onClick={() => ecrireComposition(compoCible, id, n - 1)} disabled={n <= 0}
+                  style={{ padding: "1px 8px", background: "transparent", border: "1px solid rgba(226,201,126,0.25)", borderRadius: 4, color: "#e2c97e", cursor: n > 0 ? "pointer" : "default", opacity: n > 0 ? 1 : 0.35 }}>−</button>
+                <span style={{ minWidth: 22, textAlign: "center", fontSize: fs(13), fontWeight: 700, color: legColor }}>{n}</span>
+                <button onClick={() => ecrireComposition(compoCible, id, n + 1)}
+                  style={{ padding: "1px 8px", background: "transparent", border: "1px solid rgba(226,201,126,0.25)", borderRadius: 4, color: "#e2c97e", cursor: "pointer" }}>+</button>
+              </div>
+              {n > 0 && calc && (
+                <ArbreComposants calc={calc} stocks={gtStocks ?? {}} NX={NX} NXS={NXS} couleur={legColor} />
+              )}
+            </div>
+          ))}
           {collList.length === 0 && <RequirementsBlocks requirements={leg?.requirements} apiAch={apiAch} currencies={currencies} leg={leg} collections={toutesCollections} piecesRestantes={isArmorSet ? { [SOURCES_ALIAS?.[selectedLeg] ?? selectedLeg]: obsRemainingCount } : undefined} />}
           <div className="section-label">{t("sec_currency", { name: leg?.name })}</div>
           {(leg?.currencyNoteKeys ?? []).map(k => (

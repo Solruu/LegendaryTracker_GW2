@@ -1,6 +1,6 @@
 # Confrontation des agrégats rédigés en prose
 
-Source : `gw2_sources_v470.json` — généré par `gw2_confronte_agregats_v1.py`.
+Source : `gw2_sources_v473.json` — généré par `gw2_confronte_agregats_v1.py`.
 
 Les listes de courses écrites en prose sur les pages de collection ne sont
 lues ni par la confrontation des totaux (qui ne voit que les tables « Full
@@ -72,7 +72,7 @@ rien dire.
 |---|---|---|---:|---:|
 | ok | `ancient_bone` | 20 | 20 | 270 |
 | ok | `armored_scale` | 20 | 20 | 270 |
-| ok | `badge_of_honor` | 250 + 1000 | 1250 | 3250 |
+| ok | `badge_of_honor` | 250 + 1000 | 1250 | 1250 |
 | ok | `bloodstone_dust` | 250 | 250 | 1250 |
 | ok | `dragonite_ore` | 250 | 250 | 1250 |
 | ok | `empyreal_fragment` | 250 | 250 | 1250 |

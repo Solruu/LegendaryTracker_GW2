@@ -32,6 +32,10 @@ fonction (`etapesCollections` en JSX, `Modele._etapes` en Python). Une
 troisieme situation valide toutes les etapes qui portent un cout, sous-
 collections comprises : sans elle, deux moteurs d'accord a collections
 vierges pourraient diverger des le premier sanctuaire infuse.
+
+v6 (02/12/2026) : le harnais charge aussi `lireComposition` (JSX v298) --
+computeGrandTotal lit la composition d'un pack par elle ; localStorage vide =
+les nombres des donnees, comme le moteur Python.
 """
 import json
 import re
@@ -147,6 +151,8 @@ const localStorage = { getItem: () => null, setItem: () => {} };
 const ALT_KEY = "gw2_cad_alt_v1";
 const ALT_GROUPS = SOURCES_DB?.alt_groups ?? {};
 const SOURCES_ALIAS = { prismatic: "prismatic_champions_regalia", upgrades: "upgrades_combined" };
+const COMPOSITION_KEY = "gw2_composition_v1";
+%s
 %s
 %s
 %s
@@ -155,7 +161,7 @@ const out = {};
 if (PERIM) { for (const [c, p] of PERIM) out[c + "|" + p.join(",")] = computeGrandTotal([c], COLLS, PIECES ?? undefined, p).totals; }
 else for (const c of cibles) out[c] = computeGrandTotal([c], COLLS, PIECES ?? undefined).totals;
 console.log(JSON.stringify(out));
-""" % (decouper("readArmorWeightBySlot"), decouper("etapesCollections"), decouper("computeGrandTotal"))
+""" % (decouper("readArmorWeightBySlot"), decouper("lireComposition"), decouper("etapesCollections"), decouper("computeGrandTotal"))
 
     script = HERE / ".conformite.mjs"
     script.write_text(

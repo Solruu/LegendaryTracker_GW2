@@ -1,7 +1,7 @@
 {
   "_meta": {
     "version": "v253",
-    "last_updated": "2026-11-05",
+    "last_updated": "2026-12-02",
     "notes": {
       "fr": "Base de données des sources d'acquisition pour ressources légendaires. offsetUTC en minutes depuis minuit UTC. interval en minutes. efficience : S=≤15min fiable / A=15-30min / B=30-45min ou pop variable / C=long ou pop morte.",
       "en": "Acquisition source database for legendary resources. offsetUTC in minutes from midnight UTC. interval in minutes. efficiency: S=≤15min reliable / A=15-30min / B=30-45min or variable pop / C=long or dead pop."
@@ -96316,8 +96316,8 @@
     "upgrades_combined": {
       "name": "Legendary Upgrades",
       "note": {
-        "fr": "Vue combinée runes/sigils/relique pour l'onglet Upgrades du tracker. Objectif confort : 6 runes + 2-4 sigils + 1 relique. Chaque unité = Gift of Runes/Sigils/Relics + Gift of Condensed Magic + Gift of Condensed Might + Gift of Craftsmanship (50 Provisioner Tokens). Shortcuts : Lyhr (SotO, +10 Ectos/gift) ou Ward Crafter Lucirae (JW).",
-        "en": "Combined runes/sigils/relic view for the tracker's Upgrades tab. Comfort goal: 6 runes + 2-4 sigils + 1 relic. Each unit = Gift of Runes/Sigils/Relics + Gift of Condensed Magic + Gift of Condensed Might + Gift of Craftsmanship (50 Provisioner Tokens). Shortcuts: Lyhr (SotO, +10 Ectos/gift) or Ward Crafter Lucirae (JW)."
+        "fr": "Vue combinée runes/sigils/relique pour l'onglet Upgrades du tracker. Défaut : 1 de chaque ; le nombre voulu se règle par type dans l'onglet Composants (plafonds utiles : 8 sigils, 7 runes, 1 relique). Chaque unité = Gift of Runes/Sigils/Relics + Gift of Condensed Magic + Gift of Condensed Might + Gift of Craftsmanship (50 Provisioner Tokens). Shortcuts : Lyhr (SotO, +10 Ectos/gift) ou Ward Crafter Lucirae (JW).",
+        "en": "Combined runes/sigils/relic view for the tracker's Upgrades tab. Default: 1 of each; set the wanted count per type in the Components tab (useful caps: 8 sigils, 7 runes, 1 relic). Each unit = Gift of Runes/Sigils/Relics + Gift of Condensed Magic + Gift of Condensed Might + Gift of Craftsmanship (50 Provisioner Tokens). Shortcuts: Lyhr (SotO, +10 Ectos/gift) or Ward Crafter Lucirae (JW)."
       },
       "armory": {
         "rune": {
@@ -96712,8 +96712,8 @@
         "provisioner_token"
       ],
       "composition": {
-        "legendary_rune": 6,
-        "legendary_sigil": 2,
+        "legendary_sigil": 1,
+        "legendary_rune": 1,
         "legendary_relic": 1
       }
     },
