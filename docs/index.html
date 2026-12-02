@@ -110010,9 +110010,16 @@ function GW2LegendaryTracker() {
       if (rule === "has_metas") return metasLeg.length > 0;
       if (rule !== "has_material_requirement") return false;
       const cc = DB.craft_components ?? {};
+      // v297 : un pack (upgrades_combined) n'a pas d'exigence a son nom : ses
+      // exigences portent les cles de ses membres (`composition` :
+      // legendary_rune, legendary_sigil, legendary_relic). Sans eux l'onglet
+      // Composants restait ferme sur Legendary Upgrades, donc ni recette ni
+      // arbre pour les runes et cachets (signale par Antoine le 02/12).
+      const membres = Object.keys(src?.composition ?? {});
       for (const comp of Object.values(cc)) {
         for (const key of Object.keys(comp?.qty ?? {})) {
           if (key === selectedLeg || key === sid || key.startsWith(selectedLeg + "__")) return true;
+          if (membres.includes(key)) return true;
         }
       }
       return false;
