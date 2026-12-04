@@ -140,7 +140,7 @@ NOT_FOR_DISPLAY = {"_note", "note_schema", "qty_schema_note", "notes",
                    "common_required_scope", "flat_vs_chain_rule", "raw_materials_scope",
                    "recipe_tree_caveat",
                    "free_repeatable_note", "apiId_fix", "how",
-                   "paid_repeatable_ref", "paid_repeatable_unknown", "total_ref", "free_sources_note_ref",
+                   "paid_repeatable_ref", "route_ref", "paid_repeatable_unknown", "total_ref", "free_sources_note_ref",
                    "note_ordering", "note_ordering_ref", "name_api", "how_fr_missing",
                    "collections_order_ref", "component_ref", "legendary_ref",
                    "collections_none_ref", "flat_removed_ref", "total_ref",
@@ -930,6 +930,10 @@ CADENCE_SOURCE_FIELDS = {
     # projection de l'onglet des cadences, qui ne compte que la voie par defaut
     # (decision d'Antoine du 09/10 : le moins cher, sans compter le temps).
     "paid_repeatable",
+    # v63 : la ou une voie d'achat se choisit (alt_groups dont la cible est le
+    # composant), chaque source dit l'option qu'elle sert. La projection ne lit
+    # que la voie choisie. Controle par check_cadence_routes.
+    "route",
 }
 
 
@@ -985,6 +989,55 @@ def check_cadence_flags(data, errors, warnings):
                 f"sources (ex. {seen[field][0]}), aucune lecture dans {jsx[-1].name} — "
                 "la projection l'ignore silencieusement"
             )
+
+
+def check_cadence_routes(data, errors, warnings):
+    """`cadence.sources[].route` relie une voie a une option de choix (v63).
+
+    Funerary Incense, 04/12/2026 : quatre prix, trois plafonds. La projection
+    de delai ne doit lire que la voie que le joueur a retenue. Une route qui
+    nomme une option inexistante, ou une option d'un groupe qui ne cible pas ce
+    composant, ne serait jamais active : la source disparaitrait de la
+    projection sans rien dire. Et si une seule source porte `route`, les autres
+    restent actives quel que soit le choix — d'ou l'exigence du tout ou rien.
+    Une route rend aussi `paid_repeatable` caduc : c'etait la facon de dire
+    « pas la voie par defaut », que le choix dit desormais.
+    """
+    groupes = data.get("alt_groups") or {}
+    for cid, comp in (data.get("craft_components") or {}).items():
+        srcs = [s for s in ((comp.get("cadence") or {}).get("sources") or []) if isinstance(s, dict)]
+        avec = [s for s in srcs if "route" in s]
+        if not avec:
+            continue
+        options = set()
+        for g in groupes.values():
+            if cid in (g.get("targets") or []):
+                options |= set(g.get("options") or [])
+        if not options:
+            errors.append(f"craft_components/{cid} : cadence.sources[].route sans groupe "
+                          "alt_groups ciblant ce composant")
+            continue
+        if len(avec) != len(srcs):
+            errors.append(f"craft_components/{cid} : {len(srcs) - len(avec)} source(s) de cadence "
+                          "sans `route` a cote de sources qui en portent — elles resteraient "
+                          "actives quelle que soit la voie choisie")
+        couvertes = set()
+        for i, s in enumerate(avec):
+            r = s["route"]
+            if not isinstance(r, list) or not r:
+                errors.append(f"craft_components/{cid} : cadence.sources[{i}].route doit etre une liste non vide")
+                continue
+            for o in r:
+                if o not in options:
+                    errors.append(f"craft_components/{cid} : route « {o} » n'est pas une option "
+                                  "d'un groupe ciblant ce composant")
+            couvertes |= set(r)
+            if s.get("paid_repeatable"):
+                errors.append(f"craft_components/{cid} : cadence.sources[{i}] porte `route` et "
+                              "`paid_repeatable` — le choix de voie remplace le drapeau")
+        for o in sorted(options - couvertes):
+            warnings.append(f"craft_components/{cid} : l'option « {o} » n'a aucune source de "
+                            "cadence — aucun delai projete si elle est choisie")
 
 
 # Types de porte lisibles par machine. Chacun doit correspondre a une donnee que
@@ -2536,6 +2589,8 @@ def main() -> int:
 
     # 34. alt_groups : un choix un-parmi-N ne doit jamais compter deux fois
     check_alt_groups(data, errors, warnings)
+    # v63 : une source de cadence liee a une voie d'achat nomme une option reelle
+    check_cadence_routes(data, errors, warnings)
 
     # Une voie gratuite passe devant l'accelerateur paye au comptoir
     check_source_gratuite_en_premier(data, errors, warnings)

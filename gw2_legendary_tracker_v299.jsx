@@ -2639,6 +2639,29 @@ function ChatCode({ code, copied, onCopy }) {
 
 const ALT_KEY = "gw2_cad_alt_v1";
 const ALT_GROUPS = SOURCES_DB?.alt_groups ?? {};
+// v299 : voie retenue pour un COMPOSANT cible d'un choix — meme lecture que
+// `altPick` dans computeGrandTotal (choix par cible, ancien format chaine
+// accepte, defaut sinon). Sert a la projection de delai : Funerary Incense a
+// quatre prix et trois plafonds, et seule la voie choisie promet une date.
+function voieChoisie(cid) {
+  let sel = {};
+  try { sel = JSON.parse(localStorage.getItem(ALT_KEY) ?? "null") ?? {}; }
+  catch (_) { sel = {}; }
+  for (const [gid, g] of Object.entries(ALT_GROUPS)) {
+    if (!(g.targets ?? []).includes(cid)) continue;
+    const v = sel[gid];
+    if (typeof v === "string") return v;
+    return (v && v[cid]) ?? g.default ?? null;
+  }
+  return null;
+}
+// Une source de cadence qui porte `route` ne compte que si l'une de ses voies
+// est celle retenue ; sans `route`, elle compte toujours (audit v63 : tout ou
+// rien par composant).
+function sourceActive(cid, f) {
+  if (!Array.isArray(f?.route)) return true;
+  return f.route.includes(voieChoisie(cid));
+}
 
 // Les six collections Arcanum d'Obsidienne, par emplacement : { head: {...} }.
 // Elles vivaient dans une table du JSX (LEGENDARIES.obsidian.arcanum) ; depuis
@@ -2690,14 +2713,15 @@ function etapesCollections(cible, colls) {
   return out;
 }
 
-// Debit hebdomadaire plafonne d'une cadence, sur la voie par defaut : les
+// Debit hebdomadaire plafonne d'une cadence, sur la voie retenue (v299 : choix
+// d'achat lu par sourceActive, voie par defaut sinon) : les
 // sources sans plafond, aleatoires, saisonnieres ou alternatives payantes ne
 // promettent aucune date. Une seule regle, lue par l'onglet Timegates et par
 // les lignes de monnaie d'un legendaire (S5, 14/10).
-function debitHebdo(cad) {
+function debitHebdo(cad, cid) {
   let perWeek = 0;
   for (const f of (cad?.sources ?? [])) {
-    if (f.paid_repeatable || f.cap == null || f.rng) continue;
+    if (f.paid_repeatable || !sourceActive(cid, f) || f.cap == null || f.rng) continue;
     if (f.period === "week") perWeek += f.cap;
     else if (f.period === "day") perWeek += f.cap * 7;
   }
@@ -3487,7 +3511,9 @@ function CadencesTab({ stocks = {}, acctGates = null, collections, armory }) {
         // `paid_repeatable` marque une voie alternative, payante ou plafonnee
         // la ou une voie par defaut existe (decisions du 09/10 : trefles,
         // encens). Elle reste listee, mais ne promet aucune date.
-        if (f.paid_repeatable) { hasPaid = true; continue; }
+        // v299 : une voie d'achat non retenue (alt_groups) ne promet rien non
+        // plus — meme traitement qu'une alternative payante.
+        if (f.paid_repeatable || !sourceActive(id, f)) { hasPaid = true; continue; }
         if (f.cap == null) { hasUncapped = true; continue; }
         // Une source RNG a bien un plafond, mais il borne les TENTATIVES et non
         // les gains : le Chiffre ancien peut tomber au premier coffre comme au
@@ -3516,7 +3542,7 @@ function CadencesTab({ stocks = {}, acctGates = null, collections, armory }) {
       const bloquees = gatesBlocking(id);
       // Toutes les sources plafonnees deja cochees pour leur periode : il n'y a
       // plus rien a prendre avant le prochain reset.
-      const capped = cad.sources.filter(f => f.cap != null && !f.rng && !f.paid_repeatable);
+      const capped = cad.sources.filter(f => f.cap != null && !f.rng && !f.paid_repeatable && sourceActive(id, f));
       const doneNow = capped.length > 0 && capped.every((f, i) =>
         isChecked(id, cad.sources.indexOf(f), f.period));
       return { id, comp: c, cad, need, owned, missing, perWeek, hasUncapped, hasRng, hasSeason, hasPerChar,
@@ -3734,7 +3760,7 @@ function CadencesTab({ stocks = {}, acctGates = null, collections, armory }) {
                       style={{ fontSize: fs(9), marginLeft: 4, color: f.verified ? "#4ade80" : "rgba(251,146,60,0.8)" }}>
                       {f.verified ? "✓" : "⚙"}
                     </span>
-                    <span style={{ opacity: 0.75 }}> — {f.cap == null ? t("cad_nocap") : `${f.cap}/${t("cad_per_" + per)}`}{f.per_character ? ` ${t("cad_tag_perchar")}` : ""}{f.rng ? ` ${t("cad_tag_rng")}` : ""}{f.paid_repeatable ? ` ${t("cad_tag_paid")}` : ""}{f.cost ? (clesCommunes.has(cleSourceCadence(f)) ? ` · ${t("cad_see_common")}` : ` · ${L(f.cost)}`) : ""}</span>
+                    <span style={{ opacity: 0.75 }}> — {f.cap == null ? t("cad_nocap") : `${f.cap}/${t("cad_per_" + per)}`}{f.per_character ? ` ${t("cad_tag_perchar")}` : ""}{f.rng ? ` ${t("cad_tag_rng")}` : ""}{(f.paid_repeatable || !sourceActive(r.id, f)) ? ` ${t("cad_tag_paid")}` : ""}{f.cost ? (clesCommunes.has(cleSourceCadence(f)) ? ` · ${t("cad_see_common")}` : ` · ${L(f.cost)}`) : ""}</span>
                   </div>
                 </div>
               );
@@ -8554,7 +8580,7 @@ export default function GW2LegendaryTracker() {
                         // sourcee du composant et le stock reel. Rien si aucun
                         // plafond hebdomadaire ne s'applique a la voie par defaut.
                         const cid = compByApi.get(cur.apiId);
-                        const per = debitHebdo(SOURCES_DB?.craft_components?.[cid]?.cadence);
+                        const per = debitHebdo(SOURCES_DB?.craft_components?.[cid]?.cadence, cid);
                         const manque = Math.max(0, cur.required - cur.owned);
                         if (!per || !manque) return null;
                         const sem = Math.ceil(manque / per);

@@ -883,7 +883,7 @@ function useT() {
 const SOURCES_DB = {
   "_meta": {
     "version": "v253",
-    "last_updated": "2026-12-02",
+    "last_updated": "2026-12-04",
     "notes": {
       "fr": "Base de données des sources d'acquisition pour ressources légendaires. offsetUTC en minutes depuis minuit UTC. interval en minutes. efficience : S=≤15min fiable / A=15-30min / B=30-45min ou pop variable / C=long ou pop morte.",
       "en": "Acquisition source database for legendary resources. offsetUTC in minutes from midnight UTC. interval in minutes. efficiency: S=≤15min reliable / A=15-30min / B=30-45min or variable pop / C=long or dead pop."
@@ -4489,25 +4489,6 @@ const SOURCES_DB = {
           "cadence": "quotidienne"
         }
       ],
-      "conversion_options": [
-        {
-          "npc": "Primeval Steward",
-          "map": "Desert Highlands — Tomb of the Primeval Kings",
-          "wpCode": "[&BOwIAAA=]",
-          "tip": {
-            "fr": "Vend de l'Encens funéraire en illimité contre des Elegy Mosaics ou Trade Contracts — synergie avec le farm VM/EM en cours.",
-            "en": "Sells unlimited Funerary Incense for Elegy Mosaics or Trade Contracts — synergizes with ongoing VM/EM farming."
-          }
-        },
-        {
-          "npc": "Crystalline Ingot exchange",
-          "tip": {
-            "fr": "Max 5/jour via l'échange de Crystalline Ingot.",
-            "en": "Max 5/day via Crystalline Ingot exchange."
-          },
-          "daily_cap": 5
-        }
-      ],
       "qty": {
         "gift_of_arid_mastery": 100,
         "gift_of_desert_mastery": 250
@@ -4529,7 +4510,9 @@ const SOURCES_DB = {
             "verified": true,
             "checked": "2026-08-22",
             "ref": "wiki:Funerary_Incense (capture Antoine 22/08/2026)",
-            "paid_repeatable": true
+            "route": [
+              "funerary_incense_route_hearts"
+            ]
           },
           {
             "label": {
@@ -4545,7 +4528,9 @@ const SOURCES_DB = {
             "verified": true,
             "checked": "2026-08-22",
             "ref": "wiki:Funerary_Incense (capture Antoine 22/08/2026)",
-            "paid_repeatable": true
+            "route": [
+              "funerary_incense_route_ingot"
+            ]
           },
           {
             "label": {
@@ -4560,10 +4545,14 @@ const SOURCES_DB = {
             },
             "verified": true,
             "checked": "2026-08-22",
-            "ref": "wiki:Funerary_Incense (capture Antoine 22/08/2026)"
+            "ref": "wiki:Funerary_Incense (capture Antoine 22/08/2026)",
+            "route": [
+              "funerary_incense_route_mosaics",
+              "funerary_incense_route_trade_contracts"
+            ]
           }
         ],
-        "paid_repeatable_ref": "décision d'Antoine du 09/10 : Intendant primitif / Mosaïques d'élégie par défaut ; cœurs et lingot = alternatives"
+        "route_ref": "04/12/2026 : chaque voie porte `route` ; la projection ne lit que la voie choisie dans alt_groups.funerary_incense_route (defaut : Mosaics, decision du 09/10)"
       },
       "qty_note": {
         "fr": "Le total à plat de 300 pour Coalescence est supprimé : la fiche donne 250, dans le Gift of Desert Mastery, et la chaîne les porte désormais. Vérifié sur deux pages concordantes — la fiche de l'Encens funéraire et la liste complète de Coalescence.",
@@ -4598,13 +4587,6 @@ const SOURCES_DB = {
           },
           "free_repeatable": true,
           "cadence": "à volonté"
-        }
-      ],
-      "conversion_options": [
-        {
-          "npc": "Anette Eymundrdottir",
-          "map": "Bjora Marches",
-          "tip": "Sans limite : 25× Kralkatite Ore contre 75 Eternal Ice Shards + 2688 karma."
         }
       ],
       "qty": {
@@ -4739,13 +4721,6 @@ const SOURCES_DB = {
           "cadence": "à volonté"
         }
       ],
-      "conversion_options": [
-        {
-          "npc": "Anette Eymundrdottir",
-          "map": "Bjora Marches",
-          "tip": "Sans limite : 10× Difluorite Crystal contre 75 Eternal Ice Shards + 2688 karma."
-        }
-      ],
       "qty": {
         "gift_of_crystalline_magic": 100,
         "bottle_of_coconut_milk": 1
@@ -4865,13 +4840,6 @@ const SOURCES_DB = {
           "cadence": "à volonté"
         }
       ],
-      "conversion_options": [
-        {
-          "npc": "Anette Eymundrdottir",
-          "map": "Bjora Marches",
-          "tip": "Sans limite : 10× Inscribed Shard contre 75 Eternal Ice Shards + 2688 karma."
-        }
-      ],
       "qty": {
         "gift_of_crystalline_magic": 100,
         "lacquered_banner_pole": 100,
@@ -4982,13 +4950,6 @@ const SOURCES_DB = {
           "verified": true,
           "checked": "2026-08-22",
           "ref": "wiki:Lump_of_Mistonium — section Used in (capture Antoine 22/08/2026)"
-        }
-      ],
-      "conversion_options": [
-        {
-          "npc": "Anette Eymundrdottir",
-          "map": "Bjora Marches",
-          "tip": "Sans limite : 10× Lump of Mistonium contre 75 Eternal Ice Shards + 2688 karma."
         }
       ],
       "qty": {
@@ -5103,13 +5064,6 @@ const SOURCES_DB = {
           "cadence": "à volonté"
         }
       ],
-      "conversion_options": [
-        {
-          "npc": "Anette Eymundrdottir",
-          "map": "Bjora Marches",
-          "tip": "Sans limite : 10× Branded Mass contre 75 Eternal Ice Shards + 2688 karma."
-        }
-      ],
       "qty": {
         "dragonsblood_weapons": 10,
         "gift_of_ephemeral_magic": 100,
@@ -5192,13 +5146,6 @@ const SOURCES_DB = {
           "tip": "Nodes, events et metas — Dragonfall.",
           "free_repeatable": true,
           "cadence": "à volonté"
-        }
-      ],
-      "conversion_options": [
-        {
-          "npc": "Anette Eymundrdottir",
-          "map": "Bjora Marches",
-          "tip": "Sans limite : 10× Mistborn Mote contre 75 Eternal Ice Shards + 2688 karma."
         }
       ],
       "qty": {
@@ -5319,13 +5266,6 @@ const SOURCES_DB = {
           "cadence": "à volonté"
         }
       ],
-      "conversion_options": [
-        {
-          "npc": "Anette Eymundrdottir",
-          "map": "Bjora Marches",
-          "tip": "Sans limite : contre Eternal Ice Shards + karma."
-        }
-      ],
       "kind": "acquire",
       "cadence": {
         "sources": [
@@ -5373,13 +5313,6 @@ const SOURCES_DB = {
           "ref": "wiki:Living_World_Season_3 — carte ↔ monnaie recoupee episode par episode",
           "free_repeatable": true,
           "cadence": "à volonté"
-        }
-      ],
-      "conversion_options": [
-        {
-          "npc": "Anette Eymundrdottir",
-          "map": "Bjora Marches",
-          "tip": "Sans limite : contre Eternal Ice Shards + karma."
         }
       ],
       "kind": "acquire",
@@ -5531,13 +5464,6 @@ const SOURCES_DB = {
           "cadence": "quotidienne"
         }
       ],
-      "conversion_options": [
-        {
-          "npc": "Anette Eymundrdottir",
-          "map": "Bjora Marches",
-          "tip": "Sans limite : contre Eternal Ice Shards + karma."
-        }
-      ],
       "kind": "acquire",
       "not_a_source": {
         "fr": "Les coffres cachés du Reliquaire, limités à 2 par personnage et par jour et conditionnés par les 5 cœurs, ne sont PAS la cadence des perles : ils servent au Chiffre ancien de la collection Siren's Landing Master. Les deux plafonds avaient été confondus. Attention, trois types de coffres coexistent sur cette carte : les coffres cachés du Reliquaire (2/perso/jour, Chiffre ancien), les coffres engloutis (perles au hasard) et les coffres de fin d'event. Seuls les deuxièmes donnent des perles régulièrement.",
@@ -5593,13 +5519,6 @@ const SOURCES_DB = {
           "ref": "wiki:Living_World_Season_3 — carte ↔ monnaie recoupee episode par episode",
           "free_repeatable": true,
           "cadence": "à volonté"
-        }
-      ],
-      "conversion_options": [
-        {
-          "npc": "Anette Eymundrdottir",
-          "map": "Bjora Marches",
-          "tip": "Sans limite : contre Eternal Ice Shards + karma."
         }
       ],
       "kind": "acquire",
@@ -5667,13 +5586,6 @@ const SOURCES_DB = {
           "cadence": "à volonté"
         }
       ],
-      "conversion_options": [
-        {
-          "npc": "Anette Eymundrdottir",
-          "map": "Bjora Marches",
-          "tip": "Sans limite : contre Eternal Ice Shards + karma."
-        }
-      ],
       "kind": "acquire",
       "aside": {
         "fr": "Hors budget : l'Élixir de dégel consomme 12 baies fraîches par préparation, et il faut le refaire chaque jour tant que le Suif cristallisé n'est pas tombé. Compte quelques dizaines de baies en plus, ça ne se calcule pas.",
@@ -5726,13 +5638,6 @@ const SOURCES_DB = {
           "ref": "wiki:Living_World_Season_3 — carte ↔ monnaie recoupee episode par episode",
           "free_repeatable": true,
           "cadence": "à volonté"
-        }
-      ],
-      "conversion_options": [
-        {
-          "npc": "Anette Eymundrdottir",
-          "map": "Bjora Marches",
-          "tip": "Sans limite : contre Eternal Ice Shards + karma."
         }
       ],
       "kind": "acquire",
@@ -6987,8 +6892,14 @@ const SOURCES_DB = {
     "trade_contract": {
       "name": "Trade Contract",
       "apiId": 34,
-      "needed_for": [],
-      "qty": {},
+      "needed_for": [
+        "funerary_incense_route_trade_contracts",
+        "funerary_incense_route_hearts"
+      ],
+      "qty": {
+        "funerary_incense_route_trade_contracts": 100,
+        "funerary_incense_route_hearts": 5
+      },
       "farmable": true,
       "sources": [
         {
@@ -7147,7 +7058,6 @@ const SOURCES_DB = {
         "empyreal_star",
         "endless_summer",
         "fulgurite",
-        "funerary_incense",
         "gift_of_castoran_mastery",
         "gift_of_competitive_prowess",
         "gift_of_expertise",
@@ -7160,7 +7070,10 @@ const SOURCES_DB = {
         "orrax_manifested",
         "stella_radians",
         "strife_unending",
-        "gift_of_prowess"
+        "gift_of_prowess",
+        "funerary_incense_route_mosaics",
+        "funerary_incense_route_trade_contracts",
+        "funerary_incense_route_hearts"
       ],
       "qty": {
         "vision": 72,
@@ -7173,11 +7086,13 @@ const SOURCES_DB = {
         "bloodstone_brick": 2,
         "dragonite_ingot": 2,
         "empyreal_star": 2,
-        "funerary_incense": 1,
         "gift_of_competitive_prowess": 50,
         "gift_of_war_prowess": 50,
         "gift_of_expertise": 50,
-        "gift_of_prowess": 50
+        "gift_of_prowess": 50,
+        "funerary_incense_route_mosaics": 1,
+        "funerary_incense_route_trade_contracts": 1,
+        "funerary_incense_route_hearts": 1
       },
       "farmable": true,
       "sources": [
@@ -8056,7 +7971,6 @@ const SOURCES_DB = {
         "diviners_orichalcum_imbued_inscription",
         "endless_summer",
         "exquisite_passion_flower",
-        "funerary_incense",
         "gift_of_fortune",
         "gift_of_relics",
         "gift_of_runes",
@@ -8106,7 +8020,10 @@ const SOURCES_DB = {
         "legendary_underwater_inscription",
         "raven_statue",
         "assassins_orichalcum_imbued_inscription",
-        "valkyrie_orichalcum_imbued_inscription"
+        "valkyrie_orichalcum_imbued_inscription",
+        "funerary_incense_route_mosaics",
+        "funerary_incense_route_trade_contracts",
+        "funerary_incense_route_hearts"
       ],
       "farmable": true,
       "sources": [
@@ -8144,7 +8061,6 @@ const SOURCES_DB = {
         "gift_of_fortune": 250,
         "neutralized_titan_alloy": 3,
         "seer_runestone": 10,
-        "funerary_incense": 1,
         "amalgamated_rift_essence": 50,
         "spool_of_thick_elonian_cord": 1,
         "spool_of_silk_weaving_thread": 1,
@@ -8178,7 +8094,10 @@ const SOURCES_DB = {
         "legendary_underwater_inscription": 1,
         "raven_statue": 5,
         "assassins_orichalcum_imbued_inscription": 5,
-        "valkyrie_orichalcum_imbued_inscription": 5
+        "valkyrie_orichalcum_imbued_inscription": 5,
+        "funerary_incense_route_mosaics": 1,
+        "funerary_incense_route_trade_contracts": 1,
+        "funerary_incense_route_hearts": 1
       },
       "kind": "acquire",
       "best": "salvage",
@@ -12175,11 +12094,13 @@ const SOURCES_DB = {
         "discounted_shard_of_janthir_syntri",
         "discounted_shard_of_lowland_shore",
         "discounted_shard_of_mistburned_barrens",
-        "funerary_incense",
         "klobjarne_geirr",
         "shard_of_bava_nisos",
         "transcendent_crystal",
-        "jar_of_luminesce_polish"
+        "jar_of_luminesce_polish",
+        "funerary_incense_route_mosaics",
+        "funerary_incense_route_trade_contracts",
+        "funerary_incense_route_hearts"
       ],
       "farmable": true,
       "sources": [
@@ -12247,9 +12168,11 @@ const SOURCES_DB = {
         "discounted_shard_of_lowland_shore": 1,
         "discounted_shard_of_mistburned_barrens": 1,
         "shard_of_bava_nisos": 1,
-        "funerary_incense": 1,
         "transcendent_crystal": 10,
-        "jar_of_luminesce_polish": 1
+        "jar_of_luminesce_polish": 1,
+        "funerary_incense_route_mosaics": 1,
+        "funerary_incense_route_trade_contracts": 1,
+        "funerary_incense_route_hearts": 1
       },
       "verified": true,
       "checked": "2026-08-22",
@@ -13273,7 +13196,7 @@ const SOURCES_DB = {
         "spirit_of_the_springer": 75,
         "spirit_of_the_skimmer": 75,
         "spirit_of_the_jackal": 75,
-        "funerary_incense": 3
+        "funerary_incense_route_mosaics": 3
       },
       "farmable": true,
       "sources": [
@@ -13298,7 +13221,7 @@ const SOURCES_DB = {
         "spirit_of_the_raptor",
         "spirit_of_the_skimmer",
         "spirit_of_the_springer",
-        "funerary_incense"
+        "funerary_incense_route_mosaics"
       ]
     },
     "volatile_magic": {
@@ -18410,11 +18333,13 @@ const SOURCES_DB = {
       "farmable": false,
       "needed_for": [
         "gift_of_draconic_mastery",
-        "gift_of_maguuma_mastery"
+        "gift_of_maguuma_mastery",
+        "funerary_incense_route_ingot"
       ],
       "qty": {
         "gift_of_draconic_mastery": 1,
-        "gift_of_maguuma_mastery": 250
+        "gift_of_maguuma_mastery": 250,
+        "funerary_incense_route_ingot": 1
       },
       "verified": true,
       "checked": "2026-08-27",
@@ -49065,6 +48990,110 @@ const SOURCES_DB = {
         "gift_of_uncovered_grounds"
       ],
       "apiId": 103530
+    },
+    "funerary_incense_route_mosaics": {
+      "name": {
+        "fr": "Intendant primitif — Mosaïques d'élégie",
+        "en": "Primeval Steward — Elegy Mosaics"
+      },
+      "kind": "purchase",
+      "farmable": true,
+      "qty": {},
+      "needed_for": [],
+      "sources": [
+        {
+          "type": "vendor",
+          "tip": {
+            "fr": "Primeval Steward, Tombe des rois primitifs (Hautes-terres du désert) : 1 gemme amalgamée + 1 ectoplasme + 1 éclat d'obsidienne + 3 Mosaïques d'élégie, sans limite.",
+            "en": "Primeval Steward, Tomb of the Primeval Kings (Desert Highlands): 1 Amalgamated Gemstone + 1 Glob of Ectoplasm + 1 Obsidian Shard + 3 Elegy Mosaics, no limit."
+          },
+          "verified": true,
+          "checked": "2026-12-04",
+          "ref": "ressources/wiki/funerary_incense.html, Acquisition"
+        }
+      ],
+      "verified": true,
+      "checked": "2026-12-04",
+      "ref": "ressources/wiki/funerary_incense.html, Acquisition",
+      "cadence_ref": "funerary_incense"
+    },
+    "funerary_incense_route_trade_contracts": {
+      "name": {
+        "fr": "Intendant primitif — Contrats commerciaux",
+        "en": "Primeval Steward — Trade Contracts"
+      },
+      "kind": "purchase",
+      "farmable": true,
+      "qty": {},
+      "needed_for": [],
+      "sources": [
+        {
+          "type": "vendor",
+          "tip": {
+            "fr": "Primeval Steward, Tombe des rois primitifs : 1 gemme amalgamée + 1 ectoplasme + 1 éclat d'obsidienne + 100 Contrats commerciaux, sans limite.",
+            "en": "Primeval Steward, Tomb of the Primeval Kings: 1 Amalgamated Gemstone + 1 Glob of Ectoplasm + 1 Obsidian Shard + 100 Trade Contracts, no limit."
+          },
+          "verified": true,
+          "checked": "2026-12-04",
+          "ref": "ressources/wiki/funerary_incense.html, Acquisition"
+        }
+      ],
+      "verified": true,
+      "checked": "2026-12-04",
+      "ref": "ressources/wiki/funerary_incense.html, Acquisition",
+      "cadence_ref": "funerary_incense"
+    },
+    "funerary_incense_route_hearts": {
+      "name": {
+        "fr": "Vendeurs de cœurs (Domaine de Vabbi)",
+        "en": "Renown heart vendors (Domain of Vabbi)"
+      },
+      "kind": "purchase",
+      "farmable": true,
+      "qty": {},
+      "needed_for": [],
+      "sources": [
+        {
+          "type": "vendor",
+          "tip": {
+            "fr": "Huit vendeurs de cœurs du Domaine de Vabbi : 1 gemme amalgamée + 1 ectoplasme + 1 éclat d'obsidienne + 5 Contrats commerciaux. 1 par COMPTE et par jour, tous vendeurs confondus.",
+            "en": "Eight renown heart vendors in the Domain of Vabbi: 1 Amalgamated Gemstone + 1 Glob of Ectoplasm + 1 Obsidian Shard + 5 Trade Contracts. 1 per ACCOUNT per day, across all vendors."
+          },
+          "verified": true,
+          "checked": "2026-12-04",
+          "ref": "ressources/wiki/funerary_incense.html, Acquisition"
+        }
+      ],
+      "verified": true,
+      "checked": "2026-12-04",
+      "ref": "ressources/wiki/funerary_incense.html, Acquisition",
+      "cadence_ref": "funerary_incense"
+    },
+    "funerary_incense_route_ingot": {
+      "name": {
+        "fr": "Intendant primitif — Lingot cristallin",
+        "en": "Primeval Steward — Crystalline Ingot"
+      },
+      "kind": "purchase",
+      "farmable": true,
+      "qty": {},
+      "needed_for": [],
+      "sources": [
+        {
+          "type": "vendor",
+          "tip": {
+            "fr": "Primeval Steward, Tombe des rois primitifs : 1 Lingot cristallin par encens, 5 par jour.",
+            "en": "Primeval Steward, Tomb of the Primeval Kings: 1 Crystalline Ingot per incense, 5 per day."
+          },
+          "verified": true,
+          "checked": "2026-12-04",
+          "ref": "ressources/wiki/funerary_incense.html, Acquisition"
+        }
+      ],
+      "verified": true,
+      "checked": "2026-12-04",
+      "ref": "ressources/wiki/funerary_incense.html, Acquisition",
+      "cadence_ref": "funerary_incense"
     }
   },
   "enchaînements_recommandés": {
@@ -104549,6 +104578,30 @@ const SOURCES_DB = {
       "ref": "ressources/wiki/mist_pendant.html, Acquisition (neuf vendeurs, quatre prix)",
       "verified": true,
       "checked": "2026-11-03"
+    },
+    "funerary_incense_route": {
+      "qty": 1,
+      "options": [
+        "funerary_incense_route_mosaics",
+        "funerary_incense_route_trade_contracts",
+        "funerary_incense_route_hearts",
+        "funerary_incense_route_ingot"
+      ],
+      "default": "funerary_incense_route_mosaics",
+      "targets": [
+        "funerary_incense"
+      ],
+      "label": {
+        "fr": "Funerary Incense — voie d'achat",
+        "en": "Funerary Incense — purchase route"
+      },
+      "note": {
+        "fr": "Les trois voies payées en gemme + ectoplasme + obsidienne ne diffèrent que par la dernière ressource. Mosaïques par défaut (décision du 09/10) : sans plafond et liées aux primes. Les cœurs et le lingot sont plafonnés : l'onglet Timegates calcule le délai de la voie choisie.",
+        "en": "The three routes paid in gemstone + ectoplasm + obsidian differ only by their last resource. Mosaics by default (decision of October 9): uncapped and tied to bounties. Heart vendors and the ingot are capped: the Timegates tab computes the wait of the chosen route."
+      },
+      "ref": "ressources/wiki/funerary_incense.html, Acquisition (quatre prix, trois plafonds) ; voie par defaut : decision d'Antoine du 09/10",
+      "verified": true,
+      "checked": "2026-12-04"
     }
   }
 };
@@ -106367,6 +106420,29 @@ function ChatCode({ code, copied, onCopy }) {
 
 const ALT_KEY = "gw2_cad_alt_v1";
 const ALT_GROUPS = SOURCES_DB?.alt_groups ?? {};
+// v299 : voie retenue pour un COMPOSANT cible d'un choix — meme lecture que
+// `altPick` dans computeGrandTotal (choix par cible, ancien format chaine
+// accepte, defaut sinon). Sert a la projection de delai : Funerary Incense a
+// quatre prix et trois plafonds, et seule la voie choisie promet une date.
+function voieChoisie(cid) {
+  let sel = {};
+  try { sel = JSON.parse(localStorage.getItem(ALT_KEY) ?? "null") ?? {}; }
+  catch (_) { sel = {}; }
+  for (const [gid, g] of Object.entries(ALT_GROUPS)) {
+    if (!(g.targets ?? []).includes(cid)) continue;
+    const v = sel[gid];
+    if (typeof v === "string") return v;
+    return (v && v[cid]) ?? g.default ?? null;
+  }
+  return null;
+}
+// Une source de cadence qui porte `route` ne compte que si l'une de ses voies
+// est celle retenue ; sans `route`, elle compte toujours (audit v63 : tout ou
+// rien par composant).
+function sourceActive(cid, f) {
+  if (!Array.isArray(f?.route)) return true;
+  return f.route.includes(voieChoisie(cid));
+}
 
 // Les six collections Arcanum d'Obsidienne, par emplacement : { head: {...} }.
 // Elles vivaient dans une table du JSX (LEGENDARIES.obsidian.arcanum) ; depuis
@@ -106418,14 +106494,15 @@ function etapesCollections(cible, colls) {
   return out;
 }
 
-// Debit hebdomadaire plafonne d'une cadence, sur la voie par defaut : les
+// Debit hebdomadaire plafonne d'une cadence, sur la voie retenue (v299 : choix
+// d'achat lu par sourceActive, voie par defaut sinon) : les
 // sources sans plafond, aleatoires, saisonnieres ou alternatives payantes ne
 // promettent aucune date. Une seule regle, lue par l'onglet Timegates et par
 // les lignes de monnaie d'un legendaire (S5, 14/10).
-function debitHebdo(cad) {
+function debitHebdo(cad, cid) {
   let perWeek = 0;
   for (const f of (cad?.sources ?? [])) {
-    if (f.paid_repeatable || f.cap == null || f.rng) continue;
+    if (f.paid_repeatable || !sourceActive(cid, f) || f.cap == null || f.rng) continue;
     if (f.period === "week") perWeek += f.cap;
     else if (f.period === "day") perWeek += f.cap * 7;
   }
@@ -107215,7 +107292,9 @@ function CadencesTab({ stocks = {}, acctGates = null, collections, armory }) {
         // `paid_repeatable` marque une voie alternative, payante ou plafonnee
         // la ou une voie par defaut existe (decisions du 09/10 : trefles,
         // encens). Elle reste listee, mais ne promet aucune date.
-        if (f.paid_repeatable) { hasPaid = true; continue; }
+        // v299 : une voie d'achat non retenue (alt_groups) ne promet rien non
+        // plus — meme traitement qu'une alternative payante.
+        if (f.paid_repeatable || !sourceActive(id, f)) { hasPaid = true; continue; }
         if (f.cap == null) { hasUncapped = true; continue; }
         // Une source RNG a bien un plafond, mais il borne les TENTATIVES et non
         // les gains : le Chiffre ancien peut tomber au premier coffre comme au
@@ -107244,7 +107323,7 @@ function CadencesTab({ stocks = {}, acctGates = null, collections, armory }) {
       const bloquees = gatesBlocking(id);
       // Toutes les sources plafonnees deja cochees pour leur periode : il n'y a
       // plus rien a prendre avant le prochain reset.
-      const capped = cad.sources.filter(f => f.cap != null && !f.rng && !f.paid_repeatable);
+      const capped = cad.sources.filter(f => f.cap != null && !f.rng && !f.paid_repeatable && sourceActive(id, f));
       const doneNow = capped.length > 0 && capped.every((f, i) =>
         isChecked(id, cad.sources.indexOf(f), f.period));
       return { id, comp: c, cad, need, owned, missing, perWeek, hasUncapped, hasRng, hasSeason, hasPerChar,
@@ -107462,7 +107541,7 @@ function CadencesTab({ stocks = {}, acctGates = null, collections, armory }) {
                       style={{ fontSize: fs(9), marginLeft: 4, color: f.verified ? "#4ade80" : "rgba(251,146,60,0.8)" }}>
                       {f.verified ? "✓" : "⚙"}
                     </span>
-                    <span style={{ opacity: 0.75 }}> — {f.cap == null ? t("cad_nocap") : `${f.cap}/${t("cad_per_" + per)}`}{f.per_character ? ` ${t("cad_tag_perchar")}` : ""}{f.rng ? ` ${t("cad_tag_rng")}` : ""}{f.paid_repeatable ? ` ${t("cad_tag_paid")}` : ""}{f.cost ? (clesCommunes.has(cleSourceCadence(f)) ? ` · ${t("cad_see_common")}` : ` · ${L(f.cost)}`) : ""}</span>
+                    <span style={{ opacity: 0.75 }}> — {f.cap == null ? t("cad_nocap") : `${f.cap}/${t("cad_per_" + per)}`}{f.per_character ? ` ${t("cad_tag_perchar")}` : ""}{f.rng ? ` ${t("cad_tag_rng")}` : ""}{(f.paid_repeatable || !sourceActive(r.id, f)) ? ` ${t("cad_tag_paid")}` : ""}{f.cost ? (clesCommunes.has(cleSourceCadence(f)) ? ` · ${t("cad_see_common")}` : ` · ${L(f.cost)}`) : ""}</span>
                   </div>
                 </div>
               );
@@ -112282,7 +112361,7 @@ function GW2LegendaryTracker() {
                         // sourcee du composant et le stock reel. Rien si aucun
                         // plafond hebdomadaire ne s'applique a la voie par defaut.
                         const cid = compByApi.get(cur.apiId);
-                        const per = debitHebdo(SOURCES_DB?.craft_components?.[cid]?.cadence);
+                        const per = debitHebdo(SOURCES_DB?.craft_components?.[cid]?.cadence, cid);
                         const manque = Math.max(0, cur.required - cur.owned);
                         if (!per || !manque) return null;
                         const sem = Math.ceil(manque / per);
