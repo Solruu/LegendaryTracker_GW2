@@ -107048,6 +107048,32 @@ const VOIE_LIBRE = "_recolte";
 // font les collections. Une option d'ACHAT ne paie que ce qui manque : le
 // deja-acquis ne bouge pas, seul le cout de l'achat baisse (demande
 // d'Antoine, 04/12). Sans instantane, rien n'est deduit.
+// v301 : monnaies que peut faire apparaitre une voie d'ACHAT choisie (Trade
+// Contracts et lingot cristallin pour l'encens, Glace eternelle et karma chez
+// Anette...). Derivees des aretes des options, jamais recopiees : la liste des
+// monnaies d'un legendaire est ecrite a la main, et une monnaie que seule une
+// voie alternative reclame n'y figurait pas -- choisir les coeurs pour l'encens
+// faisait apparaitre 500 Trade Contracts dans l'arbre, et nulle part dans
+// l'onglet de Vision. Ces lignes ne s'affichent que si le moteur en demande.
+// La synchro lit leur stock comme celui des autres monnaies (portefeuille sous
+// l'id 1000, materiaux au-dessus).
+function monnaiesDesVoies() {
+  const cc = SOURCES_DB?.craft_components ?? {};
+  const out = new Map();
+  for (const g of Object.values(ALT_GROUPS)) {
+    for (const o of (g.options ?? [])) {
+      if (cc[o]?.kind !== "purchase") continue;
+      for (const [cid, c] of Object.entries(cc)) {
+        if (typeof c?.qty?.[o] !== "number" || !c.apiId || out.has(cid)) continue;
+        const nom = (c.name && typeof c.name === "object") ? (c.name.en ?? c.name.fr) : (c.name ?? cid);
+        const icon = String(nom).split(/\s+/).filter(w => /^[A-Za-z]/.test(w)).slice(0, 2)
+          .map(w => w[0].toUpperCase()).join("") || "?";
+        out.set(cid, { id: `voie_${cid}`, name: nom, icon, apiId: c.apiId, comp: cid, voie: true });
+      }
+    }
+  }
+  return [...out.values()];
+}
 function stockPersiste(cid) {
   const api = SOURCES_DB?.craft_components?.[cid]?.apiId;
   if (api == null) return 0;
@@ -109819,6 +109845,8 @@ function GW2LegendaryTracker() {
         // apiId a synchroniser viennent desormais du catalogue d'affichage —
         // sans quoi le stock des monnaies d'armes n'etait plus lu du tout.
         ...(l.currencyCatalog ?? []),
+        // v301 : monnaies des voies d'achat (voir monnaiesDesVoies)
+        ...monnaiesDesVoies(),
       ];
       for (const c of descs) if (c.apiId && !(c.id in d2)) d2[c.id] = val(c.apiId);
       if (Object.keys(d2).length > 0) currencies[l.id] = d2;
@@ -109986,6 +110014,7 @@ function GW2LegendaryTracker() {
           ...(L?.currencies ?? []),
           ...(L?.currenciesPerPiece ?? []),
           ...(L?.currencyCatalog ?? []),
+          ...(L ? monnaiesDesVoies() : []),  // v301
         ];
         if (descs.length === 0 && Object.keys(vals).length === 0) continue;
         const cur = await storeGet(getCurrencyKey(legId)) ?? {};
@@ -110623,7 +110652,24 @@ function GW2LegendaryTracker() {
           const cid = compByApi.get(c.apiId);
           if (!legTotals || !cid) return c;
           return { ...c, required: Math.round(legTotals[cid] ?? 0) };
-        })));
+        }).concat(
+          // v301 : une monnaie que seule la voie d'achat choisie reclame
+          // (Trade Contracts, lingot, Glace eternelle...) s'ajoute a la liste
+          // tant que le moteur en demande, et disparait sinon.
+          // Seules comptent les monnaies des voies RETENUES pour ce legendaire
+          // (legCalc.choix) : une monnaie exigee par un autre chemin n'est pas
+          // l'objet de cette ligne.
+          monnaiesDesVoies()
+            .filter(v => {
+              const retenues = Object.values(legCalc?.choix ?? {}).flat().map(x => x.opt);
+              const q = SOURCES_DB?.craft_components?.[v.comp]?.qty ?? {};
+              return retenues.some(o => typeof q[o] === "number");
+            })
+            .filter(v => !(leg?.currencies ?? []).some(c => c.apiId === v.apiId)
+              && !COMMON_MATS.some(c => c.apiId === v.apiId))  // deja dans « Matériaux communs »
+            .map(v => ({ ...v, required: legTotals ? Math.round(legTotals[v.comp] ?? 0) : 0 }))
+            .filter(v => v.required > 0)
+        )));
   // Ce que les etapes de collection consomment encore, par composant : la
   // liste sous la monnaie (« + 315 000 — Supporter of the Gods »). v246 : lu
   // sur les `cost` d'etape, la meme donnee que le moteur — le total `required`
