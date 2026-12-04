@@ -2422,6 +2422,33 @@ def check_catalogue_metas(data, errors, warnings):
                 errors.append(f"catalogue metas : `{k}`.rewards_refs source `{r}`, absent de rewards")
 
 
+def _vente_capture(page):
+    """v65 : les quantites des tableaux « Sold by » d'une capture.
+
+    Rend {nom normalise: {quantites}} lu dans la colonne Cost, ou None sans
+    capture. Une arete peut venir d'un PRIX de vendeur et non d'une recette :
+    INFUZ-5959 vend la +3 Agony Infusion contre 4 x +1, la +5 contre 4 x +3, et
+    ainsi de suite. Le meme « 4 » a chaque cran est alors juste, mais la boite
+    Recipe (2 x le rang pair intermediaire) ne le confirme pas : trois
+    avertissements revenaient a chaque passe sur des quantites exactes.
+    """
+    import html as _html
+    chemin = HERE / "ressources" / "wiki" / f"{page}.html"
+    if not chemin.is_file():
+        return None
+    s = chemin.read_text(encoding="utf-8", errors="replace")
+    i = s.find('id="Sold_by"')
+    if i < 0:
+        return {}
+    fins = [x for x in (s.find("<h2", i), s.find("<h3", i + 20)) if x > 0]
+    t = s[i:min(fins) if fins else len(s)]
+    out = {}
+    for m in re.finditer(r'(\d[\d,]*)(?:&nbsp;|\s)*<span class="inline-icon"><a href="/wiki/[^"]*" title="([^"]+)"', t):
+        cle = re.sub(r"[^a-z0-9]", "", _html.unescape(m.group(2)).lower())
+        out.setdefault(cle, set()).add(int(m.group(1).replace(",", "")))
+    return out
+
+
 def check_lecture_colonne3(data, errors, warnings):
     """Un enfant ne doit pas couter plus cher que son parent ne le justifie.
 
@@ -2460,13 +2487,22 @@ def check_lecture_colonne3(data, errors, warnings):
                 # briques par cristal de vision mineur, les deux justes). Sans
                 # cette lecture, quatre avertissements revenaient a chaque
                 # passe et il fallait rouvrir les memes pages pour rien.
-                boite = _recette_capture(p)
+                # v65 : la capture du parent n'est pas toujours a son id
+                # (agony_infusion_3 -> 3_agony_infusion.html) : son `ref` le dit.
+                page = p
+                mref = re.match(r"ressources/wiki/([^/]+)\.html", str(cc[p].get("ref") or ""))
+                if mref:
+                    page = mref.group(1)
+                boite = _recette_capture(page)
                 nom = cc[cid].get("name")
                 nom = (nom.get("en") or nom.get("fr")) if isinstance(nom, dict) else nom
                 cle = re.sub(r"[^a-z0-9]", "", str(nom or cid).lower())
                 attendu = (boite or {}).get(cle)
                 if attendu == q:
                     break  # la page du parent confirme : rien a signaler
+                # v65 : ou bien un vendeur de la page du parent le vend a ce prix
+                if q in ((_vente_capture(page) or {}).get(cle) or ()):
+                    break
                 if attendu is not None:
                     errors.append(
                         f"craft_components/{cid} : qty[{p}] = {q} alors que la boite "

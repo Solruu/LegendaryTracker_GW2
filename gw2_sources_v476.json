@@ -3359,7 +3359,14 @@
       "verified": true,
       "checked": "2026-08-22",
       "ref": "arbres GW2Efficiency de Coalescence, Vision et Ad Infinitum, lus en hierarchie (export Antoine 22/08/2026)",
-      "best": "vendor"
+      "best": "vendor",
+      "free_sources_note": {
+        "fr": "Aucune source gratuite renouvelable : Rojan le Pénitent la vend 1 or (ou 1 Mystic Runestone), sans limite d'achat. Seule condition : la méta « Breaking the Claw of Jormag » réussie sur la carte.",
+        "en": "No free repeatable source: Rojan the Penitent sells it for 1 gold (or 1 Mystic Runestone), with no purchase limit. Only condition: a successful 'Breaking the Claw of Jormag' meta on the map.",
+        "verified": true,
+        "checked": "2026-12-04",
+        "ref": "ressources/wiki/icy_runestone.html (Sold by, aucune limite) ; Antoine 04/12 : « gold flat, pas de limite »"
+      }
     },
     "ball_dark_energy": {
       "name": "Ball of Dark Energy",
@@ -6797,7 +6804,14 @@
       },
       "ref": "wiki:Hydrocatalytic_Reagent (description, lu le 19/10) + ressources/wiki/gift_of_research.html, Notes ; boîte Recipe du Don : 2 × 250",
       "checked": "2026-10-19",
-      "verified": true
+      "verified": true,
+      "free_sources_note": {
+        "fr": "Pas de source gratuite directe : achat sans limite chez les maîtres artisans, 5 Research Notes l'unité. La seule borne est le stock de Research Notes, gagnées en décomposant des objets fabriqués.",
+        "en": "No direct free source: unlimited purchase from master craftspeople, 5 Research Notes each. The only bound is your Research Notes, earned by deconstructing crafted items.",
+        "verified": true,
+        "checked": "2026-12-04",
+        "ref": "ressources/wiki/hydrocatalytic_reagent.html (Acquisition) ; Antoine 04/12 : « pas de limite, sinon celle des ressources »"
+      }
     },
     "thermocatalytic_reagent": {
       "name": "Thermocatalytic Reagent",
@@ -17931,11 +17945,55 @@
       ],
       "sources": [
         {
-          "type": "acquire",
+          "type": "event",
           "tip": {
-            "fr": "Extrait de la section « Full material list » des pages d'armes du wiki.",
-            "en": "Extrait de la section « Full material list » des pages d'armes du wiki."
-          }
+            "fr": "Événements « Fend off the leviathan » et « Kill the leviathan » : ambre garanti à chaque réussite. Les tournois de pêche du lac Lutgardis et de Shing Jea peuvent aussi en donner.",
+            "en": "Events 'Fend off the leviathan' and 'Kill the leviathan': ambergris guaranteed on each success. The Lake Lutgardis and Shing Jea fishing tournaments may also give some."
+          },
+          "free_repeatable": true,
+          "verified": true,
+          "checked": "2026-12-04",
+          "ref": "ressources/wiki/chunk_of_ancient_ambergris.html, Acquisition (Rewarded by)"
+        },
+        {
+          "type": "vendor",
+          "tip": {
+            "fr": "21 poissonniers (Lion's Arch, Rata Sum, Cantha, Janthir…) : 10 Flawless Fish Fillet l'unité. Demande la maîtrise Local Legend ; limite commune à tous les poissonniers.",
+            "en": "21 fishmongers (Lion's Arch, Rata Sum, Cantha, Janthir…): 10 Flawless Fish Fillets each. Requires the Local Legend mastery; limit shared across all fishmongers."
+          },
+          "verified": true,
+          "checked": "2026-12-04",
+          "ref": "ressources/wiki/chunk_of_ancient_ambergris.html, Acquisition (Sold by)"
+        },
+        {
+          "type": "vendor",
+          "tip": {
+            "fr": "Daily Catch Merchants (Arborstone, Lowland Shore, Janthir Syntri, Mistburned Barrens) : échange contre des poissons précis, limite commune au compte.",
+            "en": "Daily Catch Merchants (Arborstone, Lowland Shore, Janthir Syntri, Mistburned Barrens): exchange for specific fish, account-wide limit."
+          },
+          "verified": true,
+          "checked": "2026-12-04",
+          "ref": "ressources/wiki/chunk_of_ancient_ambergris.html, Acquisition (Daily Catch Merchants)"
+        },
+        {
+          "type": "chest",
+          "tip": {
+            "fr": "Contenu garanti des gros poissons (Beluga, Bluefin Tuna, Oarfish…) et des récompenses de pêche par région.",
+            "en": "Guaranteed contents of big fish (Beluga, Bluefin Tuna, Oarfish…) and regional fishing rewards."
+          },
+          "verified": true,
+          "checked": "2026-12-04",
+          "ref": "ressources/wiki/chunk_of_ancient_ambergris.html, Acquisition (Contained in, Guaranteed)"
+        },
+        {
+          "type": "achievement",
+          "tip": {
+            "fr": "Succès de pêche : chaque collection de région en donne 6, une seule fois.",
+            "en": "Fishing achievements: each regional collection gives 6, once."
+          },
+          "verified": true,
+          "checked": "2026-12-04",
+          "ref": "ressources/wiki/chunk_of_ancient_ambergris.html, Acquisition (Achievements)"
         },
         {
           "type": "trading_post",
@@ -17948,7 +18006,60 @@
           "checked": "2026-10-20",
           "ref": "ressources/api/comptoir_20261020.json (/v2/commerce/prices)"
         }
-      ]
+      ],
+      "note": {
+        "fr": "Pas repérable sur une carte, mais le volume est conséquent : tous les succès de pêche en donnent, les gros poissons en contiennent, et les événements de léviathan en donnent à coup sûr. Il faut juste un peu de collectionnite (Antoine, 04/12). Antoine compte au moins trois événements de léviathan entre Janthir et Cantha ; la page en nomme deux.",
+        "en": "Not something you can spot on a map, but the volume is substantial: every fishing achievement gives some, big fish contain it, and leviathan events always give it. It just takes a bit of a collector's streak (Antoine, 04/12). Antoine counts at least three leviathan events between Janthir and Cantha; the page names two."
+      },
+      "cadence": {
+        "sources": [
+          {
+            "label": {
+              "fr": "Poissonniers — Flawless Fish Fillet",
+              "en": "Fishmongers — Flawless Fish Fillet"
+            },
+            "period": "day",
+            "cap": 5,
+            "cost": {
+              "fr": "10 Flawless Fish Fillet l'unité, maîtrise Local Legend. Limite commune à tous les poissonniers.",
+              "en": "10 Flawless Fish Fillets each, Local Legend mastery. Limit shared across all fishmongers."
+            },
+            "verified": true,
+            "checked": "2026-12-04",
+            "ref": "ressources/wiki/chunk_of_ancient_ambergris.html, Acquisition (Sold by : « share purchase limit of 5 per day »)"
+          },
+          {
+            "label": {
+              "fr": "Daily Catch Merchants — poissons précis",
+              "en": "Daily Catch Merchants — specific fish"
+            },
+            "period": "day",
+            "cap": 3,
+            "cost": {
+              "fr": "3 échanges par compte et par jour, contre des poissons précis (1 à 2 ambres l'échange).",
+              "en": "3 exchanges per account per day, for specific fish (1 to 2 ambergris per exchange)."
+            },
+            "verified": true,
+            "checked": "2026-12-04",
+            "ref": "ressources/wiki/chunk_of_ancient_ambergris.html, Acquisition (Daily Catch Merchants)"
+          },
+          {
+            "label": {
+              "fr": "Événements de léviathan",
+              "en": "Leviathan events"
+            },
+            "period": "day",
+            "cap": null,
+            "cost": {
+              "fr": "Récompense garantie à chaque réussite ; fréquence non chiffrée.",
+              "en": "Guaranteed reward on each success; frequency not quantified."
+            },
+            "verified": true,
+            "checked": "2026-12-04",
+            "ref": "ressources/wiki/chunk_of_ancient_ambergris.html, Acquisition (Rewarded by)"
+          }
+        ]
+      }
     },
     "chunk_of_pure_jade": {
       "name": "Chunk of Pure Jade",
