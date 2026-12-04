@@ -2650,29 +2650,70 @@ const VOIE_LIBRE = "_recolte";
 // d'Antoine, 04/12). Sans instantane, rien n'est deduit.
 // v301 : monnaies que peut faire apparaitre une voie d'ACHAT choisie (Trade
 // Contracts et lingot cristallin pour l'encens, Glace eternelle et karma chez
-// Anette...). Derivees des aretes des options, jamais recopiees : la liste des
-// monnaies d'un legendaire est ecrite a la main, et une monnaie que seule une
-// voie alternative reclame n'y figurait pas -- choisir les coeurs pour l'encens
-// faisait apparaitre 500 Trade Contracts dans l'arbre, et nulle part dans
-// l'onglet de Vision. Ces lignes ne s'affichent que si le moteur en demande.
-// La synchro lit leur stock comme celui des autres monnaies (portefeuille sous
-// l'id 1000, materiaux au-dessus).
-function monnaiesDesVoies() {
+// Anette...). v302 : etendu aux choix d'INGREDIENT -- la monnaie d'un tribut
+// (Magie volatile, Ley Line Crystal...), le trophee d'un Mystic Curio, les
+// cristaux et la poussiere d'une orbe. Derivees des aretes, jamais recopiees :
+// la liste des monnaies d'un onglet est ecrite a la main, et ce qu'une voie
+// choisie reclame n'y figurait pas. Une ligne n'apparait que si le moteur en
+// demande pour l'onglet courant.
+// Une option d'achat montre son prix (ses enfants, quels qu'ils soient) ; une
+// option d'ingredient se montre elle-meme, plus ses enfants bruts (monnaies,
+// materiaux) -- pas les dons fabriques, deja visibles dans l'arbre.
+const KINDS_BRUTS = new Set(["currency", "acquire", "material"]);
+function candidatsDeVoie(o) {
   const cc = SOURCES_DB?.craft_components ?? {};
+  const c = cc[o];
+  if (!c) return [];  // VOIE_LIBRE
+  const enfants = Object.entries(cc).filter(([, v]) => typeof v?.qty?.[o] === "number").map(([k]) => k);
+  if (c.kind === "purchase") return enfants;
+  return [o, ...enfants].filter(k => KINDS_BRUTS.has(cc[k]?.kind));
+}
+function descMonnaie(cid) {
+  const c = SOURCES_DB?.craft_components?.[cid];
+  if (!c?.apiId) return null;
+  const nom = (c.name && typeof c.name === "object") ? (c.name.en ?? c.name.fr) : (c.name ?? cid);
+  const icon = String(nom).split(/\s+/).filter(w => /^[A-Za-z]/.test(w)).slice(0, 2)
+    .map(w => w[0].toUpperCase()).join("") || "?";
+  return { id: `voie_${cid}`, name: nom, icon, apiId: c.apiId, comp: cid, voie: true };
+}
+// Toutes les monnaies que N'IMPORTE QUELLE voie peut faire apparaitre : la
+// synchro lit leur stock d'avance, quel que soit le choix du moment.
+function monnaiesDesVoies() {
   const out = new Map();
   for (const g of Object.values(ALT_GROUPS)) {
     for (const o of (g.options ?? [])) {
-      if (cc[o]?.kind !== "purchase") continue;
-      for (const [cid, c] of Object.entries(cc)) {
-        if (typeof c?.qty?.[o] !== "number" || !c.apiId || out.has(cid)) continue;
-        const nom = (c.name && typeof c.name === "object") ? (c.name.en ?? c.name.fr) : (c.name ?? cid);
-        const icon = String(nom).split(/\s+/).filter(w => /^[A-Za-z]/.test(w)).slice(0, 2)
-          .map(w => w[0].toUpperCase()).join("") || "?";
-        out.set(cid, { id: `voie_${cid}`, name: nom, icon, apiId: c.apiId, comp: cid, voie: true });
+      for (const cid of candidatsDeVoie(o)) {
+        if (out.has(cid)) continue;
+        const d = descMonnaie(cid);
+        if (d) out.set(cid, d);
       }
     }
   }
   return [...out.values()];
+}
+// Lignes a ajouter a un onglet : candidats des voies RETENUES (choix des
+// cibles composants, plus celui des cibles legendaires de l'onglet), absents
+// de la liste ecrite et des materiaux communs, que le moteur reclame.
+function lignesDesVoies(calc, legIds, deja) {
+  // `choix` liste toutes les cibles composants, exigees ou non : on ne garde
+  // que celles que l'onglet reclame vraiment.
+  const retenues = new Set(Object.entries(calc?.choix ?? {})
+    .filter(([cible]) => (calc?.totals?.[cible] ?? 0) > 0)
+    .flatMap(([, lst]) => lst.map(x => x.opt)));
+  for (const g of Object.values(ALT_GROUPS)) {
+    for (const t of (g.targets ?? [])) if ((legIds ?? []).includes(t)) retenues.add(voieChoisie(t));
+  }
+  const vus = new Set([...(deja ?? []).map(c => c.apiId), ...COMMON_MATS.map(c => c.apiId)]);
+  const out = [];
+  for (const o of retenues) {
+    for (const cid of candidatsDeVoie(o)) {
+      const d = descMonnaie(cid);
+      if (!d || vus.has(d.apiId)) continue;
+      const req = Math.round(calc?.totals?.[cid] ?? 0);
+      if (req > 0) { out.push({ ...d, required: req }); vus.add(d.apiId); }
+    }
+  }
+  return out;
 }
 function stockPersiste(cid) {
   const api = SOURCES_DB?.craft_components?.[cid]?.apiId;
@@ -6208,13 +6249,16 @@ export default function GW2LegendaryTracker() {
 
   const wpnCurrencies = React.useMemo(() => {
     if (!isWeapons || wpnLegIds.length === 0) return [];
-    let totals = {};
-    try { totals = computeGrandTotal(wpnLegIds, toutesCollections)?.totals ?? {}; }
+    let calc = null;
+    try { calc = computeGrandTotal(wpnLegIds, toutesCollections); }
     catch (_) { return []; }
+    const totals = calc?.totals ?? {};
     return (leg?.currencyCatalog ?? [])
       .map(c => ({ ...c, required: Math.round(totals[c.comp] ?? 0) }))
-      .filter(c => c.required > 0);
-  }, [isWeapons, wpnLegIds.join(","), toutesCollections, leg]);
+      .filter(c => c.required > 0)
+      // v302 : la monnaie d'un tribut, le trophee d'un Mystic Curio...
+      .concat(lignesDesVoies(calc, wpnLegIds, leg?.currencyCatalog));
+  }, [isWeapons, wpnLegIds.join(","), toutesCollections, leg, altVersion, gtStocks]);
 
   // ── Calcul progression currencies : tout vient du moteur ──
   // v258 : les sets d'armure multipliaient un cout par piece ecrit a la main
@@ -6253,22 +6297,9 @@ export default function GW2LegendaryTracker() {
           if (!legTotals || !cid) return c;
           return { ...c, required: Math.round(legTotals[cid] ?? 0) };
         }).concat(
-          // v301 : une monnaie que seule la voie d'achat choisie reclame
-          // (Trade Contracts, lingot, Glace eternelle...) s'ajoute a la liste
-          // tant que le moteur en demande, et disparait sinon.
-          // Seules comptent les monnaies des voies RETENUES pour ce legendaire
-          // (legCalc.choix) : une monnaie exigee par un autre chemin n'est pas
-          // l'objet de cette ligne.
-          monnaiesDesVoies()
-            .filter(v => {
-              const retenues = Object.values(legCalc?.choix ?? {}).flat().map(x => x.opt);
-              const q = SOURCES_DB?.craft_components?.[v.comp]?.qty ?? {};
-              return retenues.some(o => typeof q[o] === "number");
-            })
-            .filter(v => !(leg?.currencies ?? []).some(c => c.apiId === v.apiId)
-              && !COMMON_MATS.some(c => c.apiId === v.apiId))  // deja dans « Matériaux communs »
-            .map(v => ({ ...v, required: legTotals ? Math.round(legTotals[v.comp] ?? 0) : 0 }))
-            .filter(v => v.required > 0)
+          // v301/v302 : ce que la voie retenue reclame et que la liste ecrite
+          // ne porte pas (voir lignesDesVoies).
+          lignesDesVoies(legCalc, [SOURCES_ALIAS?.[selectedLeg] ?? selectedLeg], leg?.currencies)
         )));
   // Ce que les etapes de collection consomment encore, par composant : la
   // liste sous la monnaie (« + 315 000 — Supporter of the Gods »). v246 : lu
