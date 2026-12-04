@@ -116,6 +116,23 @@ def main() -> int:
         print(f"  {nom} : {n} totaux compares, {len(e)} ecart(s)")
         total_compares += n
         total_ecarts += [(nom,) + x for x in e]
+    # v7 : une option d'ACHAT ne paie que ce qui manque (JSX v300, moteur v8).
+    # Sans stock, la deduction est neutre : on rejoue donc les situations avec
+    # un stock partiel sur chaque cible d'un choix -- la moitie du besoin
+    # d'Aurora, arrondie -- pour comparer les deux moteurs hors du cas nul.
+    stocks = {}
+    t_ref = m.totaux("aurora") if "aurora" in m.cibles else {}
+    for ch in m.choix.values():
+        for x in ch.cibles:
+            c = m.composants.get(x)
+            api = c.brut.get("apiId") if c else None
+            if api is not None:
+                stocks[str(api)] = int((t_ref.get(x) or 40) // 2) or 7
+    for nom, faites in situations(m):
+        n, e = une_passe(m, sources, faites, None, None, stocks)
+        print(f"  {nom} / stocks partiels : {n} totaux compares, {len(e)} ecart(s)")
+        total_compares += n
+        total_ecarts += [(nom + " / stocks",) + x for x in e]
     # v5 : chaque collection seule (`perimetre`), sur les trois situations.
     perims = [(l.id, [cle]) for l in m.legendaires.values()
               for cle in (l.brut.get("collections") or {})]
@@ -137,7 +154,7 @@ def main() -> int:
     return 1
 
 
-def une_passe(m, sources, faites, pieces=None, perimetres=None) -> tuple:
+def une_passe(m, sources, faites, pieces=None, perimetres=None, stocks=None) -> tuple:
     """`perimetres` (v5) : [(cible, [cle])] — chaque collection seule, moteur
     restreint a ses `cost` (`perimetre`, moteur v6 / JSX v261)."""
 
@@ -147,11 +164,13 @@ const ARMOR_PIECE_COUNT = 6;
 const ARMOR_IDS = ["perfected_envoy","obsidian","triumphant_hero","ardent_glorious"];
 const ARMOR_SLOTS = ["helm", "shoulders", "chest", "gloves", "legs", "boots"];
 const ARMOR_WEIGHT_KEY = "gw2_armor_weights_v1";
-const localStorage = { getItem: () => null, setItem: () => {} };
+const localStorage = { getItem: (k) => (k === "gw2_gt_stocks" && STOCKS) ? JSON.stringify(STOCKS) : null, setItem: () => {} };
 const ALT_KEY = "gw2_cad_alt_v1";
 const ALT_GROUPS = SOURCES_DB?.alt_groups ?? {};
 const SOURCES_ALIAS = { prismatic: "prismatic_champions_regalia", upgrades: "upgrades_combined" };
 const COMPOSITION_KEY = "gw2_composition_v1";
+%s
+%s
 %s
 %s
 %s
@@ -161,7 +180,8 @@ const out = {};
 if (PERIM) { for (const [c, p] of PERIM) out[c + "|" + p.join(",")] = computeGrandTotal([c], COLLS, PIECES ?? undefined, p).totals; }
 else for (const c of cibles) out[c] = computeGrandTotal([c], COLLS, PIECES ?? undefined).totals;
 console.log(JSON.stringify(out));
-""" % (decouper("readArmorWeightBySlot"), decouper("lireComposition"), decouper("etapesCollections"), decouper("computeGrandTotal"))
+""" % (decouper("readArmorWeightBySlot"), decouper("lireComposition"), decouper("etapesCollections"),
+       decouper("stockUnite"), decouper("stockPersiste"), decouper("computeGrandTotal"))
 
     script = HERE / ".conformite.mjs"
     script.write_text(
@@ -169,7 +189,8 @@ console.log(JSON.stringify(out));
         f"const CIBLES = {json.dumps(m.cibles)};\n"
         f"const COLLS = {json.dumps(faites)};\n"
         f"const PIECES = {json.dumps(pieces)};\n"
-        f"const PERIM = {json.dumps(perimetres)};\n" + harnais, encoding="utf-8")
+        f"const PERIM = {json.dumps(perimetres)};\n"
+        f"const STOCKS = {json.dumps(stocks)};\n" + harnais, encoding="utf-8")
     try:
         r = subprocess.run(["node", str(script)], capture_output=True, text=True)
     finally:
@@ -200,7 +221,7 @@ console.log(JSON.stringify(out));
         py = m.totaux(cible,
                       collections_faites=faites,
                       poids_par_emplacement=poids_par_emplacement,
-                      pieces_restantes=pieces, perimetre=perim)
+                      pieces_restantes=pieces, perimetre=perim, stocks=stocks)
         js = dict(cote_js.get(cible + "|" + ",".join(perim) if perim else cible) or {})
         for cid in set(py) | set(js):
             a, b = py.get(cid, 0), js.get(cid, 0)

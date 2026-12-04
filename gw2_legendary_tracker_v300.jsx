@@ -2639,6 +2639,24 @@ function ChatCode({ code, copied, onCopy }) {
 
 const ALT_KEY = "gw2_cad_alt_v1";
 const ALT_GROUPS = SOURCES_DB?.alt_groups ?? {};
+// v300 : voie GRATUITE d'un choix (recolte, sources libres). Pas un composant
+// -- une voie d'acquisition n'en est jamais un (audit) -- et elle ne coute
+// rien : aucun des deux moteurs ne la compte. Toujours en tete des options,
+// donc defaut ; son nom est le champ `libre` du groupe.
+const VOIE_LIBRE = "_recolte";
+// v300 : stock possede d'une cible, relu dans l'instantane persiste comme le
+// font les collections. Une option d'ACHAT ne paie que ce qui manque : le
+// deja-acquis ne bouge pas, seul le cout de l'achat baisse (demande
+// d'Antoine, 04/12). Sans instantane, rien n'est deduit.
+function stockPersiste(cid) {
+  const api = SOURCES_DB?.craft_components?.[cid]?.apiId;
+  if (api == null) return 0;
+  let st = {};
+  try { st = JSON.parse(localStorage.getItem("gw2_gt_stocks") ?? "{}") ?? {}; }
+  catch (_) { st = {}; }
+  const v = stockUnite(st, api);
+  return typeof v === "number" ? v : 0;
+}
 // v299 : voie retenue pour un COMPOSANT cible d'un choix — meme lecture que
 // `altPick` dans computeGrandTotal (choix par cible, ancien format chaine
 // accepte, defaut sinon). Sert a la projection de delai : Funerary Incense a
@@ -2938,7 +2956,7 @@ function computeGrandTotal(selectedIds, collectionsByLeg, piecesRestantes, perim
     for (const t of (g.targets ?? [])) {
       if (!selectedIds.includes(t)) continue;
       const opt = altPick(gid, t);
-      if (opt && !satisfaits.has(opt)) totals[opt] = (totals[opt] ?? 0) + (g.qty ?? 0);
+      if (opt && cc[opt] && !satisfaits.has(opt)) totals[opt] = (totals[opt] ?? 0) + (g.qty ?? 0);
     }
   }
 
@@ -3002,10 +3020,12 @@ function computeGrandTotal(selectedIds, collectionsByLeg, piecesRestantes, perim
     for (const [gid, g] of Object.entries(altGroups)) {
       for (const t of (g.targets ?? [])) {
         if (!cc[t]) continue;
-        const n = totals[t] ?? 0;
+        let n = totals[t] ?? 0;
         if (!n) continue;
         const opt = altPick(gid, t);
-        if (opt && !satisfaits.has(opt)) add[opt] = (add[opt] ?? 0) + (g.qty ?? 0) * n;
+        if (!opt || !cc[opt] || satisfaits.has(opt)) continue; // VOIE_LIBRE : rien
+        if (cc[opt].kind === "purchase") n = Math.max(0, n - stockPersiste(t));
+        if (n) add[opt] = (add[opt] ?? 0) + (g.qty ?? 0) * n;
       }
     }
     let changed = false;
@@ -3035,7 +3055,7 @@ function computeGrandTotal(selectedIds, collectionsByLeg, piecesRestantes, perim
     for (const tg of (g.targets ?? [])) {
       if (!cc[tg]) continue;
       const opt = altPick(gid, tg);
-      if (opt && !satisfaits.has(opt)) choix[tg] = [...(choix[tg] ?? []), { opt, qty: g.qty ?? 0, gid }];
+      if (opt && cc[opt] && !satisfaits.has(opt)) choix[tg] = [...(choix[tg] ?? []), { opt, qty: g.qty ?? 0, gid }];
     }
   }
 
@@ -3869,7 +3889,11 @@ function coutOption(o) {
   const parts = Object.entries(cc)
     .filter(([, c]) => typeof c?.qty?.[o] === "number")
     .map(([cid, c]) => `${c.qty[o].toLocaleString("fr-FR")} ${L(c.name) ?? cid}`);
-  return parts.length && parts.length <= 4 ? parts.join(" + ") : null;
+  if (!parts.length || parts.length > 4) return null;
+  // v300 : une option vendue par lot chiffre son lot, pas l'unite.
+  const lot = cc[o]?.lot;
+  const prefixe = (Number.isInteger(lot) && lot > 1) ? NX({ fr: `Lot de ${lot} : `, en: `Lot of ${lot}: ` }) : "";
+  return prefixe + parts.join(" + ");
 }
 
 function AltGroupsPicker({ selectedIds = [], totals = {} }) {
@@ -3934,7 +3958,7 @@ function AltGroupsPicker({ selectedIds = [], totals = {} }) {
                       background: pick === o ? C + "22" : "rgba(255,255,255,0.02)",
                       color: pick === o ? C : D + "0.5)", transition: "all 0.15s"
                     }}>
-                      {L(cc[o]?.name) ?? o}
+                      {(o === VOIE_LIBRE ? L(g.libre) : L(cc[o]?.name)) ?? o}
                       {coutOption(o) ? (
                         <span style={{ display: "block", fontSize: fs(9), opacity: 0.75 }}>{coutOption(o)}</span>
                       ) : null}
@@ -5971,7 +5995,7 @@ export default function GW2LegendaryTracker() {
     try {
       return computeGrandTotal([cible], { ...(allCollections ?? {}), ...(auroraCollections ?? {}), ...(visionCollections ?? {}) })?.totals ?? null;
     } catch (_) { return null; }
-  }, [selectedLeg, isGrandTotal, allCollections, auroraCollections, visionCollections, altVersion]);
+  }, [selectedLeg, isGrandTotal, allCollections, auroraCollections, visionCollections, altVersion, gtStocks]);
   const metasDeduites = metasBesoins
     ? Object.keys(SOURCES_DB?.meta_events ?? {}).filter(id =>
         (SOURCES_DB.meta_events[id]?.rewards ?? []).some(c => (metasBesoins[c] ?? 0) > 0))
@@ -6132,7 +6156,7 @@ export default function GW2LegendaryTracker() {
     const pieces = ARMOR_IDS.includes(cible) ? { [cible]: obsRemainingCount } : undefined;
     try { return computeGrandTotal([cible], toutesCollections, pieces) ?? null; }
     catch (_) { return null; }
-  }, [selectedLeg, toutesCollections, obsRemainingCount, altVersion]);
+  }, [selectedLeg, toutesCollections, obsRemainingCount, altVersion, gtStocks]);
   const legTotals = legCalc?.totals ?? null;
   // v298 : membres d'un pack, chacun calcule seul puis multiplie par le nombre
   // voulu -- les racines de l'arbre, comme le fait la fusion du moteur.
@@ -6151,7 +6175,7 @@ export default function GW2LegendaryTracker() {
       } catch (_) { calc = null; }
       return { id, n, calc };
     });
-  }, [compoCible, toutesCollections, altVersion]);
+  }, [compoCible, toutesCollections, altVersion, gtStocks]);
 
   const wpnCurrencies = React.useMemo(() => {
     if (!isWeapons || wpnLegIds.length === 0) return [];

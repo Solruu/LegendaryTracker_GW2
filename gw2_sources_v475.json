@@ -3728,7 +3728,10 @@
             },
             "verified": true,
             "checked": "2026-08-22",
-            "ref": "wiki:Bundle_of_Kralkatite"
+            "ref": "wiki:Bundle_of_Kralkatite",
+            "route": [
+              "_recolte"
+            ]
           },
           {
             "label": {
@@ -3744,7 +3747,10 @@
             },
             "verified": true,
             "checked": "2026-08-22",
-            "ref": "wiki:Sunspear_Cache"
+            "ref": "wiki:Sunspear_Cache",
+            "route": [
+              "_recolte"
+            ]
           },
           {
             "label": {
@@ -3759,7 +3765,10 @@
             },
             "verified": true,
             "checked": "2026-08-22",
-            "ref": "wiki:Domain_of_Istan_Reward_Track"
+            "ref": "wiki:Domain_of_Istan_Reward_Track",
+            "route": [
+              "_recolte"
+            ]
           },
           {
             "label": {
@@ -3775,7 +3784,10 @@
             "verified": true,
             "checked": "2026-08-22",
             "ref": "observation en jeu d'Antoine (22/08/2026)",
-            "rng": true
+            "rng": true,
+            "route": [
+              "_recolte"
+            ]
           },
           {
             "label": {
@@ -3791,7 +3803,10 @@
             },
             "verified": true,
             "checked": "2026-08-22",
-            "ref": "wiki:Supply_Stash"
+            "ref": "wiki:Supply_Stash",
+            "route": [
+              "_recolte"
+            ]
           },
           {
             "label": {
@@ -3806,9 +3821,13 @@
             },
             "verified": true,
             "checked": "2026-08-22",
-            "ref": "wiki:Kralkatite_Ore et pages sœurs, tableau « Sold by » (captures Antoine 22/08/2026)"
+            "ref": "wiki:Kralkatite_Ore et pages sœurs, tableau « Sold by » (captures Antoine 22/08/2026)",
+            "route": [
+              "kralkatite_ore_route_anette"
+            ]
           }
-        ]
+        ],
+        "route_ref": "04/12/2026 : la source « Vendeurs Glace eternelle » sert kralkatite_ore_route_anette, les autres la recolte (_recolte) ; la projection suit alt_groups.kralkatite_ore_route"
       },
       "timegate": true,
       "note": {
@@ -3861,7 +3880,10 @@
             },
             "verified": true,
             "checked": "2026-08-22",
-            "ref": "wiki:Difluorite_Crystal (capture Antoine 22/08/2026)"
+            "ref": "wiki:Difluorite_Crystal (capture Antoine 22/08/2026)",
+            "route": [
+              "_recolte"
+            ]
           },
           {
             "label": {
@@ -3878,7 +3900,10 @@
             "verified": true,
             "checked": "2026-08-22",
             "ref": "observation en jeu d'Antoine (22/08/2026)",
-            "per_character": true
+            "per_character": true,
+            "route": [
+              "_recolte"
+            ]
           },
           {
             "label": {
@@ -3893,7 +3918,10 @@
             },
             "verified": true,
             "checked": "2026-08-22",
-            "ref": "wiki:Difluorite_Crystal (capture Antoine 22/08/2026)"
+            "ref": "wiki:Difluorite_Crystal (capture Antoine 22/08/2026)",
+            "route": [
+              "_recolte"
+            ]
           },
           {
             "label": {
@@ -3909,7 +3937,10 @@
             },
             "verified": true,
             "checked": "2026-08-22",
-            "ref": "wiki:Difluorite_Crystal (capture Antoine 22/08/2026)"
+            "ref": "wiki:Difluorite_Crystal (capture Antoine 22/08/2026)",
+            "route": [
+              "_recolte"
+            ]
           },
           {
             "label": {
@@ -3924,9 +3955,13 @@
             },
             "verified": true,
             "checked": "2026-08-22",
-            "ref": "wiki:Kralkatite_Ore et pages sœurs, tableau « Sold by » (captures Antoine 22/08/2026)"
+            "ref": "wiki:Kralkatite_Ore et pages sœurs, tableau « Sold by » (captures Antoine 22/08/2026)",
+            "route": [
+              "difluorite_crystal_route_anette"
+            ]
           }
-        ]
+        ],
+        "route_ref": "04/12/2026 : la source « Vendeurs Glace eternelle » sert difluorite_crystal_route_anette, les autres la recolte (_recolte) ; la projection suit alt_groups.difluorite_crystal_route"
       },
       "timegate": true,
       "verified": true,
@@ -3980,7 +4015,10 @@
             },
             "verified": true,
             "checked": "2026-08-22",
-            "ref": "observation en jeu d'Antoine (22/08/2026)"
+            "ref": "observation en jeu d'Antoine (22/08/2026)",
+            "route": [
+              "_recolte"
+            ]
           },
           {
             "label": {
@@ -3995,7 +4033,10 @@
             },
             "verified": true,
             "checked": "2026-08-22",
-            "ref": "wiki:Inscribed_Shard (capture Antoine 22/08/2026)"
+            "ref": "wiki:Inscribed_Shard (capture Antoine 22/08/2026)",
+            "route": [
+              "_recolte"
+            ]
           },
           {
             "label": {
@@ -4010,7 +4051,10 @@
             },
             "verified": true,
             "checked": "2026-08-22",
-            "ref": "wiki:Inscribed_Shard (capture Antoine 22/08/2026)"
+            "ref": "wiki:Inscribed_Shard (capture Antoine 22/08/2026)",
+            "route": [
+              "_recolte"
+            ]
           },
           {
             "label": {
@@ -4025,9 +4069,13 @@
             },
             "verified": true,
             "checked": "2026-08-22",
-            "ref": "wiki:Kralkatite_Ore et pages sœurs, tableau « Sold by » (captures Antoine 22/08/2026)"
+            "ref": "wiki:Kralkatite_Ore et pages sœurs, tableau « Sold by » (captures Antoine 22/08/2026)",
+            "route": [
+              "inscribed_shard_route_anette"
+            ]
           }
-        ]
+        ],
+        "route_ref": "04/12/2026 : la source « Vendeurs Glace eternelle » sert inscribed_shard_route_anette, les autres la recolte (_recolte) ; la projection suit alt_groups.inscribed_shard_route"
       },
       "timegate": true,
       "verified": true,
@@ -4090,7 +4138,10 @@
             },
             "verified": true,
             "checked": "2026-08-22",
-            "ref": "wiki:Lump_of_Mistonium (capture Antoine 22/08/2026)"
+            "ref": "wiki:Lump_of_Mistonium (capture Antoine 22/08/2026)",
+            "route": [
+              "_recolte"
+            ]
           },
           {
             "label": {
@@ -4106,7 +4157,10 @@
             },
             "verified": true,
             "checked": "2026-08-22",
-            "ref": "observation en jeu d'Antoine (22/08/2026)"
+            "ref": "observation en jeu d'Antoine (22/08/2026)",
+            "route": [
+              "_recolte"
+            ]
           },
           {
             "label": {
@@ -4121,7 +4175,10 @@
             },
             "verified": true,
             "checked": "2026-08-22",
-            "ref": "wiki:Lump_of_Mistonium (capture Antoine 22/08/2026)"
+            "ref": "wiki:Lump_of_Mistonium (capture Antoine 22/08/2026)",
+            "route": [
+              "_recolte"
+            ]
           },
           {
             "label": {
@@ -4137,7 +4194,10 @@
             },
             "verified": true,
             "checked": "2026-08-22",
-            "ref": "wiki:Lump_of_Mistonium (capture Antoine 22/08/2026)"
+            "ref": "wiki:Lump_of_Mistonium (capture Antoine 22/08/2026)",
+            "route": [
+              "_recolte"
+            ]
           },
           {
             "label": {
@@ -4152,9 +4212,13 @@
             },
             "verified": true,
             "checked": "2026-08-22",
-            "ref": "wiki:Kralkatite_Ore et pages sœurs, tableau « Sold by » (captures Antoine 22/08/2026)"
+            "ref": "wiki:Kralkatite_Ore et pages sœurs, tableau « Sold by » (captures Antoine 22/08/2026)",
+            "route": [
+              "lump_of_mistonium_route_anette"
+            ]
           }
-        ]
+        ],
+        "route_ref": "04/12/2026 : la source « Vendeurs Glace eternelle » sert lump_of_mistonium_route_anette, les autres la recolte (_recolte) ; la projection suit alt_groups.lump_of_mistonium_route"
       },
       "timegate": true,
       "verified": true,
@@ -4203,7 +4267,10 @@
             },
             "verified": true,
             "checked": "2026-08-20",
-            "ref": "gw2_legendary_tracker_v153 (prose editoriale d'Antoine, remontee en cadence)"
+            "ref": "gw2_legendary_tracker_v153 (prose editoriale d'Antoine, remontee en cadence)",
+            "route": [
+              "_recolte"
+            ]
           },
           {
             "label": {
@@ -4219,7 +4286,10 @@
             },
             "verified": true,
             "checked": "2026-08-20",
-            "ref": "gw2_legendary_tracker_v153 (prose editoriale d'Antoine, remontee en cadence)"
+            "ref": "gw2_legendary_tracker_v153 (prose editoriale d'Antoine, remontee en cadence)",
+            "route": [
+              "_recolte"
+            ]
           },
           {
             "label": {
@@ -4234,9 +4304,13 @@
             },
             "verified": true,
             "checked": "2026-08-22",
-            "ref": "wiki:Kralkatite_Ore et pages sœurs, tableau « Sold by » (captures Antoine 22/08/2026)"
+            "ref": "wiki:Kralkatite_Ore et pages sœurs, tableau « Sold by » (captures Antoine 22/08/2026)",
+            "route": [
+              "branded_mass_route_anette"
+            ]
           }
-        ]
+        ],
+        "route_ref": "04/12/2026 : la source « Vendeurs Glace eternelle » sert branded_mass_route_anette, les autres la recolte (_recolte) ; la projection suit alt_groups.branded_mass_route"
       },
       "timegate": true,
       "note": {
@@ -4285,7 +4359,10 @@
             },
             "verified": true,
             "checked": "2026-08-20",
-            "ref": "gw2_legendary_tracker_v153 (prose editoriale d'Antoine, remontee en cadence)"
+            "ref": "gw2_legendary_tracker_v153 (prose editoriale d'Antoine, remontee en cadence)",
+            "route": [
+              "_recolte"
+            ]
           },
           {
             "label": {
@@ -4300,9 +4377,13 @@
             },
             "verified": true,
             "checked": "2026-08-22",
-            "ref": "wiki:Kralkatite_Ore et pages sœurs, tableau « Sold by » (captures Antoine 22/08/2026)"
+            "ref": "wiki:Kralkatite_Ore et pages sœurs, tableau « Sold by » (captures Antoine 22/08/2026)",
+            "route": [
+              "mistborn_mote_route_anette"
+            ]
           }
-        ]
+        ],
+        "route_ref": "04/12/2026 : la source « Vendeurs Glace eternelle » sert mistborn_mote_route_anette, les autres la recolte (_recolte) ; la projection suit alt_groups.mistborn_mote_route"
       },
       "timegate": true
     },
@@ -12481,7 +12562,13 @@
         "jar_of_paint_base": 1848,
         "concentrated_chromatic_sap": 300000,
         "patron_of_the_magical_arts_plaque": 300000,
-        "kodan_cache_key": 2100
+        "kodan_cache_key": 2100,
+        "kralkatite_ore_route_anette": 2688,
+        "difluorite_crystal_route_anette": 2688,
+        "inscribed_shard_route_anette": 2688,
+        "lump_of_mistonium_route_anette": 2688,
+        "branded_mass_route_anette": 2688,
+        "mistborn_mote_route_anette": 2688
       },
       "farmable": true,
       "sources": [
@@ -12521,7 +12608,13 @@
         "jar_of_paint_base",
         "concentrated_chromatic_sap",
         "patron_of_the_magical_arts_plaque",
-        "kodan_cache_key"
+        "kodan_cache_key",
+        "kralkatite_ore_route_anette",
+        "difluorite_crystal_route_anette",
+        "inscribed_shard_route_anette",
+        "lump_of_mistonium_route_anette",
+        "branded_mass_route_anette",
+        "mistborn_mote_route_anette"
       ]
     },
     "powerful_venom_sac": {
@@ -48212,6 +48305,208 @@
       "checked": "2026-12-04",
       "ref": "ressources/wiki/funerary_incense.html, Acquisition",
       "cadence_ref": "funerary_incense"
+    },
+    "eternal_ice_shard": {
+      "name": "Eternal Ice Shard",
+      "apiId": 92272,
+      "kind": "acquire",
+      "farmable": true,
+      "qty": {
+        "kralkatite_ore_route_anette": 75,
+        "difluorite_crystal_route_anette": 75,
+        "inscribed_shard_route_anette": 75,
+        "lump_of_mistonium_route_anette": 75,
+        "branded_mass_route_anette": 75,
+        "mistborn_mote_route_anette": 75
+      },
+      "needed_for": [
+        "kralkatite_ore_route_anette",
+        "difluorite_crystal_route_anette",
+        "inscribed_shard_route_anette",
+        "lump_of_mistonium_route_anette",
+        "branded_mass_route_anette",
+        "mistborn_mote_route_anette"
+      ],
+      "sources": [
+        {
+          "type": "map_currency",
+          "map": {
+            "fr": "Frontière de Bjora",
+            "en": "Bjora Marches"
+          },
+          "tip": {
+            "fr": "Monnaie de la Frontière de Bjora ; c'est elle que réclame Anette Eymundrdottir (Jora's Keep).",
+            "en": "Bjora Marches currency; it is what Anette Eymundrdottir (Jora's Keep) asks for."
+          },
+          "free_repeatable": true,
+          "cadence": "à volonté"
+        }
+      ],
+      "verified": true,
+      "checked": "2026-12-04",
+      "ref": "gw2_materials_ref.json (API 92272) ; vendeur : captures kralkatite_ore et sœurs"
+    },
+    "kralkatite_ore_route_anette": {
+      "name": {
+        "fr": "Anette Eymundrdottir — Kralkatite Ore contre Glace éternelle",
+        "en": "Anette Eymundrdottir — Kralkatite Ore for Eternal Ice"
+      },
+      "kind": "purchase",
+      "farmable": true,
+      "lot": 25,
+      "qty": {},
+      "needed_for": [],
+      "sources": [
+        {
+          "type": "vendor",
+          "tip": {
+            "fr": "Anette Eymundrdottir, Jora's Keep (Frontière de Bjora) : 25 Kralkatite Ore pour 75 Eternal Ice Shards + 2 688 karma, sans limite.",
+            "en": "Anette Eymundrdottir, Jora's Keep (Bjora Marches): 25 Kralkatite Ore for 75 Eternal Ice Shards + 2,688 karma, no limit."
+          },
+          "verified": true,
+          "checked": "2026-12-04",
+          "ref": "ressources/wiki/kralkatite_ore.html, Acquisition, tableau « Sold by » (Anette Eymundrdottir)"
+        }
+      ],
+      "verified": true,
+      "checked": "2026-12-04",
+      "ref": "ressources/wiki/kralkatite_ore.html, Acquisition, tableau « Sold by » (Anette Eymundrdottir)",
+      "cadence_ref": "kralkatite_ore"
+    },
+    "difluorite_crystal_route_anette": {
+      "name": {
+        "fr": "Anette Eymundrdottir — Difluorite Crystal contre Glace éternelle",
+        "en": "Anette Eymundrdottir — Difluorite Crystal for Eternal Ice"
+      },
+      "kind": "purchase",
+      "farmable": true,
+      "lot": 10,
+      "qty": {},
+      "needed_for": [],
+      "sources": [
+        {
+          "type": "vendor",
+          "tip": {
+            "fr": "Anette Eymundrdottir, Jora's Keep (Frontière de Bjora) : 10 Difluorite Crystal pour 75 Eternal Ice Shards + 2 688 karma, sans limite.",
+            "en": "Anette Eymundrdottir, Jora's Keep (Bjora Marches): 10 Difluorite Crystal for 75 Eternal Ice Shards + 2,688 karma, no limit."
+          },
+          "verified": true,
+          "checked": "2026-12-04",
+          "ref": "ressources/wiki/difluorite_crystal.html, Acquisition, tableau « Sold by » (Anette Eymundrdottir)"
+        }
+      ],
+      "verified": true,
+      "checked": "2026-12-04",
+      "ref": "ressources/wiki/difluorite_crystal.html, Acquisition, tableau « Sold by » (Anette Eymundrdottir)",
+      "cadence_ref": "difluorite_crystal"
+    },
+    "inscribed_shard_route_anette": {
+      "name": {
+        "fr": "Anette Eymundrdottir — Inscribed Shard contre Glace éternelle",
+        "en": "Anette Eymundrdottir — Inscribed Shard for Eternal Ice"
+      },
+      "kind": "purchase",
+      "farmable": true,
+      "lot": 10,
+      "qty": {},
+      "needed_for": [],
+      "sources": [
+        {
+          "type": "vendor",
+          "tip": {
+            "fr": "Anette Eymundrdottir, Jora's Keep (Frontière de Bjora) : 10 Inscribed Shard pour 75 Eternal Ice Shards + 2 688 karma, sans limite.",
+            "en": "Anette Eymundrdottir, Jora's Keep (Bjora Marches): 10 Inscribed Shard for 75 Eternal Ice Shards + 2,688 karma, no limit."
+          },
+          "verified": true,
+          "checked": "2026-12-04",
+          "ref": "ressources/wiki/inscribed_shard.html, Acquisition, tableau « Sold by » (Anette Eymundrdottir)"
+        }
+      ],
+      "verified": true,
+      "checked": "2026-12-04",
+      "ref": "ressources/wiki/inscribed_shard.html, Acquisition, tableau « Sold by » (Anette Eymundrdottir)",
+      "cadence_ref": "inscribed_shard"
+    },
+    "lump_of_mistonium_route_anette": {
+      "name": {
+        "fr": "Anette Eymundrdottir — Lump of Mistonium contre Glace éternelle",
+        "en": "Anette Eymundrdottir — Lump of Mistonium for Eternal Ice"
+      },
+      "kind": "purchase",
+      "farmable": true,
+      "lot": 10,
+      "qty": {},
+      "needed_for": [],
+      "sources": [
+        {
+          "type": "vendor",
+          "tip": {
+            "fr": "Anette Eymundrdottir, Jora's Keep (Frontière de Bjora) : 10 Lump of Mistonium pour 75 Eternal Ice Shards + 2 688 karma, sans limite.",
+            "en": "Anette Eymundrdottir, Jora's Keep (Bjora Marches): 10 Lump of Mistonium for 75 Eternal Ice Shards + 2,688 karma, no limit."
+          },
+          "verified": true,
+          "checked": "2026-12-04",
+          "ref": "ressources/wiki/lump_of_mistonium.html, Acquisition, tableau « Sold by » (Anette Eymundrdottir)"
+        }
+      ],
+      "verified": true,
+      "checked": "2026-12-04",
+      "ref": "ressources/wiki/lump_of_mistonium.html, Acquisition, tableau « Sold by » (Anette Eymundrdottir)",
+      "cadence_ref": "lump_of_mistonium"
+    },
+    "branded_mass_route_anette": {
+      "name": {
+        "fr": "Anette Eymundrdottir — Branded Mass contre Glace éternelle",
+        "en": "Anette Eymundrdottir — Branded Mass for Eternal Ice"
+      },
+      "kind": "purchase",
+      "farmable": true,
+      "lot": 10,
+      "qty": {},
+      "needed_for": [],
+      "sources": [
+        {
+          "type": "vendor",
+          "tip": {
+            "fr": "Anette Eymundrdottir, Jora's Keep (Frontière de Bjora) : 10 Branded Mass pour 75 Eternal Ice Shards + 2 688 karma, sans limite.",
+            "en": "Anette Eymundrdottir, Jora's Keep (Bjora Marches): 10 Branded Mass for 75 Eternal Ice Shards + 2,688 karma, no limit."
+          },
+          "verified": true,
+          "checked": "2026-12-04",
+          "ref": "ressources/wiki/branded_mass.html, Acquisition, tableau « Sold by » (Anette Eymundrdottir)"
+        }
+      ],
+      "verified": true,
+      "checked": "2026-12-04",
+      "ref": "ressources/wiki/branded_mass.html, Acquisition, tableau « Sold by » (Anette Eymundrdottir)",
+      "cadence_ref": "branded_mass"
+    },
+    "mistborn_mote_route_anette": {
+      "name": {
+        "fr": "Anette Eymundrdottir — Mistborn Mote contre Glace éternelle",
+        "en": "Anette Eymundrdottir — Mistborn Mote for Eternal Ice"
+      },
+      "kind": "purchase",
+      "farmable": true,
+      "lot": 10,
+      "qty": {},
+      "needed_for": [],
+      "sources": [
+        {
+          "type": "vendor",
+          "tip": {
+            "fr": "Anette Eymundrdottir, Jora's Keep (Frontière de Bjora) : 10 Mistborn Mote pour 75 Eternal Ice Shards + 2 688 karma, sans limite.",
+            "en": "Anette Eymundrdottir, Jora's Keep (Bjora Marches): 10 Mistborn Mote for 75 Eternal Ice Shards + 2,688 karma, no limit."
+          },
+          "verified": true,
+          "checked": "2026-12-04",
+          "ref": "wiki:Mistborn_Mote, Acquisition (lu en ligne le 04/12/2026, page non capturee)"
+        }
+      ],
+      "verified": true,
+      "checked": "2026-12-04",
+      "ref": "wiki:Mistborn_Mote, Acquisition (lu en ligne le 04/12/2026, page non capturee)",
+      "cadence_ref": "mistborn_mote"
     }
   },
   "enchaînements_recommandés": {
@@ -103718,6 +104013,162 @@
         "en": "The three routes paid in gemstone + ectoplasm + obsidian differ only by their last resource. Mosaics by default (decision of October 9): uncapped and tied to bounties. Heart vendors and the ingot are capped: the Timegates tab computes the wait of the chosen route."
       },
       "ref": "ressources/wiki/funerary_incense.html, Acquisition (quatre prix, trois plafonds) ; voie par defaut : decision d'Antoine du 09/10",
+      "verified": true,
+      "checked": "2026-12-04"
+    },
+    "kralkatite_ore_route": {
+      "qty": 1,
+      "options": [
+        "_recolte",
+        "kralkatite_ore_route_anette"
+      ],
+      "default": "_recolte",
+      "targets": [
+        "kralkatite_ore"
+      ],
+      "libre": {
+        "fr": "Récolte et sources gratuites",
+        "en": "Gathering and free sources"
+      },
+      "label": {
+        "fr": "Kralkatite Ore — source",
+        "en": "Kralkatite Ore — source"
+      },
+      "note": {
+        "fr": "Récolte par défaut : gratuite, mais plafonnée par jour sur certaines sources. L'achat ne paie que ce qui manque, par lots de 25, et lève les plafonds de la projection de délai.",
+        "en": "Gathering by default: free, but some sources are capped per day. Buying only pays for what is missing, in lots of 25, and lifts the caps from the wait projection."
+      },
+      "ref": "ressources/wiki/kralkatite_ore.html, Acquisition, tableau « Sold by » (Anette Eymundrdottir) ; voie par defaut : recolte (demande d'Antoine du 04/12)",
+      "verified": true,
+      "checked": "2026-12-04"
+    },
+    "difluorite_crystal_route": {
+      "qty": 1,
+      "options": [
+        "_recolte",
+        "difluorite_crystal_route_anette"
+      ],
+      "default": "_recolte",
+      "targets": [
+        "difluorite_crystal"
+      ],
+      "libre": {
+        "fr": "Récolte et sources gratuites",
+        "en": "Gathering and free sources"
+      },
+      "label": {
+        "fr": "Difluorite Crystal — source",
+        "en": "Difluorite Crystal — source"
+      },
+      "note": {
+        "fr": "Récolte par défaut : gratuite, mais plafonnée par jour sur certaines sources. L'achat ne paie que ce qui manque, par lots de 10, et lève les plafonds de la projection de délai.",
+        "en": "Gathering by default: free, but some sources are capped per day. Buying only pays for what is missing, in lots of 10, and lifts the caps from the wait projection."
+      },
+      "ref": "ressources/wiki/difluorite_crystal.html, Acquisition, tableau « Sold by » (Anette Eymundrdottir) ; voie par defaut : recolte (demande d'Antoine du 04/12)",
+      "verified": true,
+      "checked": "2026-12-04"
+    },
+    "inscribed_shard_route": {
+      "qty": 1,
+      "options": [
+        "_recolte",
+        "inscribed_shard_route_anette"
+      ],
+      "default": "_recolte",
+      "targets": [
+        "inscribed_shard"
+      ],
+      "libre": {
+        "fr": "Récolte et sources gratuites",
+        "en": "Gathering and free sources"
+      },
+      "label": {
+        "fr": "Inscribed Shard — source",
+        "en": "Inscribed Shard — source"
+      },
+      "note": {
+        "fr": "Récolte par défaut : gratuite, mais plafonnée par jour sur certaines sources. L'achat ne paie que ce qui manque, par lots de 10, et lève les plafonds de la projection de délai.",
+        "en": "Gathering by default: free, but some sources are capped per day. Buying only pays for what is missing, in lots of 10, and lifts the caps from the wait projection."
+      },
+      "ref": "ressources/wiki/inscribed_shard.html, Acquisition, tableau « Sold by » (Anette Eymundrdottir) ; voie par defaut : recolte (demande d'Antoine du 04/12)",
+      "verified": true,
+      "checked": "2026-12-04"
+    },
+    "lump_of_mistonium_route": {
+      "qty": 1,
+      "options": [
+        "_recolte",
+        "lump_of_mistonium_route_anette"
+      ],
+      "default": "_recolte",
+      "targets": [
+        "lump_of_mistonium"
+      ],
+      "libre": {
+        "fr": "Récolte et sources gratuites",
+        "en": "Gathering and free sources"
+      },
+      "label": {
+        "fr": "Lump of Mistonium — source",
+        "en": "Lump of Mistonium — source"
+      },
+      "note": {
+        "fr": "Récolte par défaut : gratuite, mais plafonnée par jour sur certaines sources. L'achat ne paie que ce qui manque, par lots de 10, et lève les plafonds de la projection de délai.",
+        "en": "Gathering by default: free, but some sources are capped per day. Buying only pays for what is missing, in lots of 10, and lifts the caps from the wait projection."
+      },
+      "ref": "ressources/wiki/lump_of_mistonium.html, Acquisition, tableau « Sold by » (Anette Eymundrdottir) ; voie par defaut : recolte (demande d'Antoine du 04/12)",
+      "verified": true,
+      "checked": "2026-12-04"
+    },
+    "branded_mass_route": {
+      "qty": 1,
+      "options": [
+        "_recolte",
+        "branded_mass_route_anette"
+      ],
+      "default": "_recolte",
+      "targets": [
+        "branded_mass"
+      ],
+      "libre": {
+        "fr": "Récolte et sources gratuites",
+        "en": "Gathering and free sources"
+      },
+      "label": {
+        "fr": "Branded Mass — source",
+        "en": "Branded Mass — source"
+      },
+      "note": {
+        "fr": "Récolte par défaut : gratuite, mais plafonnée par jour sur certaines sources. L'achat ne paie que ce qui manque, par lots de 10, et lève les plafonds de la projection de délai.",
+        "en": "Gathering by default: free, but some sources are capped per day. Buying only pays for what is missing, in lots of 10, and lifts the caps from the wait projection."
+      },
+      "ref": "ressources/wiki/branded_mass.html, Acquisition, tableau « Sold by » (Anette Eymundrdottir) ; voie par defaut : recolte (demande d'Antoine du 04/12)",
+      "verified": true,
+      "checked": "2026-12-04"
+    },
+    "mistborn_mote_route": {
+      "qty": 1,
+      "options": [
+        "_recolte",
+        "mistborn_mote_route_anette"
+      ],
+      "default": "_recolte",
+      "targets": [
+        "mistborn_mote"
+      ],
+      "libre": {
+        "fr": "Récolte et sources gratuites",
+        "en": "Gathering and free sources"
+      },
+      "label": {
+        "fr": "Mistborn Mote — source",
+        "en": "Mistborn Mote — source"
+      },
+      "note": {
+        "fr": "Récolte par défaut : gratuite, mais plafonnée par jour sur certaines sources. L'achat ne paie que ce qui manque, par lots de 10, et lève les plafonds de la projection de délai.",
+        "en": "Gathering by default: free, but some sources are capped per day. Buying only pays for what is missing, in lots of 10, and lifts the caps from the wait projection."
+      },
+      "ref": "wiki:Mistborn_Mote, Acquisition (lu en ligne le 04/12/2026, page non capturee) ; voie par defaut : recolte (demande d'Antoine du 04/12)",
       "verified": true,
       "checked": "2026-12-04"
     }

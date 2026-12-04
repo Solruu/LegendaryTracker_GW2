@@ -2153,6 +2153,11 @@ def check_nom_pluriel_double(data, errors, warnings):
             )
 
 
+# v64 : identifiant reserve de la voie gratuite d'un choix (moteur Python v8,
+# JSX v300). Meme chaine dans les trois.
+VOIE_LIBRE = "_recolte"
+
+
 def check_alt_groups(data, errors, warnings):
     """`alt_groups` exprime un choix : exactement une option est comptee.
 
@@ -2187,8 +2192,25 @@ def check_alt_groups(data, errors, warnings):
         if len(options) < 2:
             errors.append(f"{label} : un choix demande au moins deux options")
         for o in options:
-            if o not in cc:
+            if o not in cc and o != VOIE_LIBRE:
                 errors.append(f"{label} : option inconnue « {o} »")
+        # v64 : la VOIE LIBRE (recolte, sources gratuites) n'est pas un
+        # composant -- une voie d'acquisition n'en est jamais un -- et ne coute
+        # rien. Elle n'a de sens qu'en tete, face a des ACHATS : a cote d'un
+        # choix d'ingredient, « ne rien payer » voudrait dire ne pas fabriquer.
+        # Son nom vit dans `libre`, faute de composant pour le porter.
+        if VOIE_LIBRE in options:
+            if options[0] != VOIE_LIBRE:
+                errors.append(f"{label} : « {VOIE_LIBRE} » doit etre la premiere option (voie par defaut)")
+            lib = g.get("libre")
+            if not (isinstance(lib, dict) and lib.get("fr") and lib.get("en")):
+                errors.append(f"{label} : « {VOIE_LIBRE} » sans `libre` {{fr, en}} pour la nommer")
+            for o in options:
+                if o != VOIE_LIBRE and (cc.get(o) or {}).get("kind") != "purchase":
+                    errors.append(f"{label} : « {o} » n'est pas un achat (`kind: purchase`) — "
+                                  f"une voie libre ne se met qu'en face d'achats")
+        elif "libre" in g:
+            errors.append(f"{label} : `libre` sans option « {VOIE_LIBRE} »")
         if g.get("default") not in options:
             errors.append(f"{label} : `default` doit figurer dans `options`")
         elif options and g["default"] != options[0]:

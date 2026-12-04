@@ -54,6 +54,11 @@ PIECES = 6
 SUFFIXES = (("", 1), ("__per_piece", PIECES), ("__onetime", 1),
             ("__per_unit", 1), ("__full_set", 1))
 PROFONDEUR = 12
+# v8 : voie GRATUITE d'un choix (recolte, sources libres). Ce n'est pas un
+# composant -- une voie d'acquisition n'en est jamais un (audit) -- et elle ne
+# coute rien : ni l'un ni l'autre moteur ne la compte. Toujours en tete des
+# options, donc defaut. Meme identifiant cote JSX et audit.
+VOIE_LIBRE = "_recolte"
 
 
 @dataclass(frozen=True)
@@ -278,7 +283,8 @@ class Modele:
                collections_faites: dict | None = None,
                poids_par_emplacement: dict | None = None,
                pieces_restantes: dict | None = None,
-               perimetre=None):
+               perimetre=None,
+               stocks: dict | None = None):
         """Ce que le tracker AFFICHE pour une cible : cles a plat plus cascade.
 
         `pieces_restantes` : {armure: n}, le nombre de pieces d'un set qu'il
@@ -339,6 +345,19 @@ class Modele:
         mults = {"": 1, "__per_piece": n, "__onetime": 1 if n > 0 else 0,
                  "__per_unit": 1, "__full_set": 1 if n == PIECES else n / PIECES}
         satisfaits = self._satisfaits(cible, collections_faites)
+
+        # v8 : une option d'ACHAT ne paie que ce qui manque. `stocks` est la
+        # forme du JSX ({apiId: quantite}) ; absent, rien n'est deduit et le
+        # total est le besoin brut, comme avant. La cible elle-meme garde son
+        # total : le deja-acquis ne bouge pas, seul le cout de l'achat baisse.
+        def manque(x, n):
+            c = self.composants.get(x)
+            api = c.brut.get("apiId") if c else None
+            if not stocks or api is None:
+                return n
+            st = stocks.get(str(api))
+            return max(0, n - st) if isinstance(st, (int, float)) else n
+
         t: dict[str, float] = {}
         for cid, c in (self.composants.items() if perimetre is None else ()):
             if cid in satisfaits:
@@ -359,7 +378,7 @@ class Modele:
         for ch in (self.choix.values() if perimetre is None else ()):
             if cible in ch.cibles:
                 o = ch.retenue(cible, selection)
-                if o not in satisfaits:
+                if o not in satisfaits and o in self.composants:
                     t[o] = t.get(o, 0) + ch.qty
         # Ce qu'une etape de collection CONSOMME tant qu'elle n'est pas faite —
         # le sens direct que `component` ne portait pas. Meme regle que le JSX,
@@ -401,9 +420,13 @@ class Modele:
                 for x in ch.cibles:
                     if x in self.composants and t.get(x, 0):
                         o = ch.retenue(x, selection)
-                        if o in satisfaits:
-                            continue
-                        apport[o] = apport.get(o, 0) + ch.qty * t[x]
+                        if o in satisfaits or o not in self.composants:
+                            continue  # v8 : VOIE_LIBRE ne coute rien
+                        n = t[x]
+                        if self.composants[o].brut.get("kind") == "purchase":
+                            n = manque(x, n)
+                        if n:
+                            apport[o] = apport.get(o, 0) + ch.qty * n
             bouge = False
             for cid, v in apport.items():
                 if pose.get(cid, 0) != v:
