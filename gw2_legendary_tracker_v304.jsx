@@ -6652,7 +6652,12 @@ export default function GW2LegendaryTracker() {
                   style={{ width: 150, fontSize: fs(10), padding: "4px 7px", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(226,201,126,0.2)", borderRadius: 6, color: "#e2c97e" }} />
               )}
               <button
-                onClick={() => fetchFromFlask()}
+                // v304 : ce bouton (en-tete d'un legendaire) ne synchronisait
+                // que la progression, jamais l'Armurerie : Vision fabriquee et
+                // deposee restait « non obtenue » quoi qu'on fasse ici -- le
+                // journal Flask ne montrait aucun /api/legendaryarmory. Meme
+                // geste que le bouton du haut : les deux synchros.
+                onClick={() => { fetchFromFlask(); detectGtArmory(); }}
                 disabled={apiStatus === "loading"}
                 style={{
                   background: apiStatus === "ok" ? "rgba(74,222,128,0.1)" : apiStatus === "error" ? "rgba(248,113,113,0.1)" : "rgba(226,201,126,0.06)",
