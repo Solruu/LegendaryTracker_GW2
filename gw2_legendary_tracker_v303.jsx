@@ -5391,6 +5391,15 @@ export default function GW2LegendaryTracker() {
   const [gtManualOwnedIds, setGtManualOwnedIds] = useState(() => {
     try { return new Set(JSON.parse(localStorage.getItem("gw2_gt_manual_owned") ?? "[]")); } catch { return new Set(); }
   });
+  // v303 : un legendaire peut etre connu sous deux identifiants (onglet
+  // « prismatic », donnees « prismatic_champions_regalia ») : l'armurerie et
+  // le clic droit du grand total notent l'un, les onglets lisent l'autre. Le
+  // bandeau de la page regardait les deux, le badge du selecteur un seul --
+  // d'ou une page « Obtenu » sous un badge non coche. Une seule lecture.
+  const estObtenu = (id) => {
+    const alias = SOURCES_ALIAS?.[id] ?? id;
+    return gtOwnedIds.has(id) || gtManualOwnedIds.has(id) || gtOwnedIds.has(alias) || gtManualOwnedIds.has(alias);
+  };
   const toggleGtManualOwned = useCallback((id) => {
     setGtManualOwnedIds(prev => {
       const next = new Set(prev);
@@ -6403,9 +6412,8 @@ export default function GW2LegendaryTracker() {
   // moins le stock — et le stock venait d'etre consomme par la Forge : Aurora
   // fabriquee affichait des manques. Un bandeau le dit, et les besoins tombent
   // a zero ; les etapes de collection restent consultables.
-  const legObtenu = !isGrandTotal && (gtOwnedIds.has(selectedLeg) || gtManualOwnedIds.has(selectedLeg)
-    || gtOwnedIds.has(SOURCES_ALIAS?.[selectedLeg] ?? selectedLeg));
-  const legObtenuApi = legObtenu && gtOwnedIds.has(selectedLeg);
+  const legObtenu = !isGrandTotal && estObtenu(selectedLeg);
+  const legObtenuApi = legObtenu && (gtOwnedIds.has(selectedLeg) || gtOwnedIds.has(SOURCES_ALIAS?.[selectedLeg] ?? selectedLeg));
   const mainProgress = isGrandTotal ? [] : withExtras.map(cur => legObtenu
     ? { ...cur, required: 0, extrasPending: [], owned: currencies[cur.id] ?? 0, pct: 100 }
     : {
@@ -6770,7 +6778,7 @@ export default function GW2LegendaryTracker() {
               className={`leg-btn ${selectedLeg === l.id ? "active" : ""}`}
               style={{ "--leg-color": l.color, "--leg-bg": l.colorDim, fontSize: fs(10), padding: "6px 10px" }}
               onClick={() => setSelectedLeg(l.id)}>
-              {(gtOwnedIds.has(l.id) || gtManualOwnedIds.has(l.id)) ? "✓ " : ""}{l.icon} {NL(l.id, l.name)}
+              {estObtenu(l.id) ? "✓ " : ""}{l.icon} {NL(l.id, l.name)}
               <span style={{ fontSize: fs(9), opacity: 0.6, marginLeft: "4px" }}>({NX(l.type)})</span>
             </button>
           ))}
@@ -6803,7 +6811,7 @@ export default function GW2LegendaryTracker() {
             const S = (typeof SOURCES_DB !== "undefined" ? SOURCES_DB.legendaries?.[k] : null);
             // Meme correction que dans TrinketGuide : ces deux ensembles sont
             // indexes par legId, pas par apiId.
-            const kOwned = gtOwnedIds.has(k) || gtManualOwnedIds.has(k);
+            const kOwned = estObtenu(k);
             const active = rich ? (selectedLeg === k) : (selectedLeg === "trinkets" && selTrinket === k);
             return (
               <button key={k}
