@@ -1,7 +1,7 @@
 # Pages wiki à capturer
 
-Calculé depuis `gw2_sources_v473.json` et `ressources/INDEX_CONTENU.json` par
-`gw2_pages_a_capturer_v14.py`. **Ne pas éditer à la main** : régénérer.
+Calculé depuis `gw2_sources_v477.json` et `ressources/INDEX_CONTENU.json` par
+`gw2_pages_a_capturer_v15.py`. **Ne pas éditer à la main** : régénérer.
 
 Une page déjà au dépôt n'est jamais redemandée — l'index de contenu est
 interrogé avant toute ligne. Chaque page à capturer figure une seule fois,
@@ -95,7 +95,10 @@ renvoie 404. Rien ici ne part dans la section « URLs ».
 | | succès | légendaire | id | ce qui manque | où le lire | comment |
 |---|---|---|---:|---|---|---|
 
-## URLs — 0 pages à capturer
+## URLs — 3 pages à capturer
 
 ```
+https://wiki.guildwars2.com/wiki/Fend_off_the_leviathan
+https://wiki.guildwars2.com/wiki/Kill_the_leviathan
+https://wiki.guildwars2.com/wiki/Mistborn_Mote
 ```

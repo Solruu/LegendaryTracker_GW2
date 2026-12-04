@@ -161,7 +161,13 @@ def voie_connue(cid):
     return False
 
 
-trous = sorted(cid for cid in cc if enfants.get(cid) and not voie_connue(cid))
+# v15 : une option d'ACHAT d'un choix porte ses enfants (le prix) mais n'a pas
+# de page : son prix est lu sur la page de sa cible, deja au depot. Ce n'est
+# pas un trou de l'arbre.
+_options_achat = {o for g in (d.get("alt_groups") or {}).values() for o in (g.get("options") or [])
+                  if (cc.get(o) or {}).get("kind") == "purchase"}
+trous = sorted(cid for cid in cc if enfants.get(cid) and not voie_connue(cid)
+               and cid not in _options_achat)
 
 # --- 1. tables « Full material list » -----------------------------------------
 plat = {}
@@ -206,8 +212,13 @@ if arb.exists():
                           key=lambda c: (-poids.get(c, 0), c))
 
 # --- 3. composants sans apiId ni page ------------------------------------------
+# v15 : une option d'ACHAT d'un choix (alt_groups, `kind: purchase`) n'est pas
+# un objet du jeu : c'est un prix lu sur la page de sa cible (Funerary Incense,
+# Kralkatite Ore…). Elle n'a ni apiId ni page a elle, et son titre (« Primeval
+# Steward — Elegy Mosaics ») produisait une URL morte par option.
 sans_id = sorted(cid for cid, c in cc.items()
-                 if not c.get("apiId") and not capturee(titre_composant(cid)))
+                 if not c.get("apiId") and cid not in _options_achat
+                 and not capturee(titre_composant(cid)))
 
 # --- 4. collections sans etapes -------------------------------------------------
 # Une collection metaSubs ne porte pas ses etapes dans `items` : elles vivent
@@ -261,7 +272,7 @@ collections_vides.sort(key=lambda x: (x[4], x[1], x[0]))
 urls, out = [], []
 out.append("# Pages wiki à capturer\n")
 out.append(f"Calculé depuis `{SRC.name}` et `ressources/INDEX_CONTENU.json` par")
-out.append("`gw2_pages_a_capturer_v14.py`. **Ne pas éditer à la main** : régénérer.\n")
+out.append("`gw2_pages_a_capturer_v15.py`. **Ne pas éditer à la main** : régénérer.\n")
 out.append("Une page déjà au dépôt n'est jamais redemandée — l'index de contenu est")
 out.append("interrogé avant toute ligne. Chaque page à capturer figure une seule fois,")
 out.append("avec son URL, dans la section « URLs » en fin de fichier.\n")
