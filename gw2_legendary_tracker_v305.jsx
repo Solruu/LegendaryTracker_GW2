@@ -6364,6 +6364,12 @@ export default function GW2LegendaryTracker() {
             if (it && it.id) counts[it.id] = (counts[it.id] ?? 0) + (it.count ?? 1);
           }
         }
+        // v305 : objets PORTES aussi (meme regle que Flask v52) -- hors pieces
+        // de l'Armurerie legendaire, comptees par /v2/account/legendaryarmory.
+        for (const eq of (c?.equipment ?? [])) {
+          if (eq && eq.id && eq.location !== "LegendaryArmory" && eq.location !== "EquippedFromLegendaryArmory")
+            counts[eq.id] = (counts[eq.id] ?? 0) + (eq.count ?? 1);
+        }
       }
       return { counts, ok: true };
     } catch (_) { return { counts: {}, ok: false }; }

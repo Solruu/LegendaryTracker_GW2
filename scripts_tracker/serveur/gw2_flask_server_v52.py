@@ -455,6 +455,15 @@ def _aggregate_stocks(wallet_dict, mat_dict, bank_raw, shared_raw, characters_ra
             for slot in (bag.get("inventory") or []):
                 if slot:
                     add(slot.get("id"), slot.get("count", 1))
+        # v52 : objets PORTES (equipement et onglets d'equipement). Le Mist
+        # Band d'Antoine, equipe sur son necro, comptait zero (05/12). Chaque
+        # objet physique apparait une fois dans `equipment`, quel que soit le
+        # nombre d'onglets qui l'utilisent. Les pieces de l'Armurerie
+        # legendaire n'y sont pas des objets : elles sont deja comptees par
+        # /v2/account/legendaryarmory, donc exclues.
+        for eq in (char.get("equipment") or []):
+            if eq and eq.get("location") not in ("LegendaryArmory", "EquippedFromLegendaryArmory"):
+                add(eq.get("id"), eq.get("count", 1))
     return stocks
 
 
