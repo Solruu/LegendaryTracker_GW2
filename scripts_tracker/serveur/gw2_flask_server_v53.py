@@ -1179,7 +1179,14 @@ def progression():
         shared_raw = []
 
     # ── Personnages
-    characters_raw, err = gw2_get("characters", api_key, params={"ids": "all"})
+    # v53 : schema 2019-12-19. Sans lui, l'API renvoie l'ancien format, ou
+    # `equipment` ne liste que l'onglet ACTIF : le Mist Band d'Antoine, range
+    # dans un autre onglet d'equipement, restait invisible malgre la v52. Avec
+    # lui, chaque objet porte `location` (Equipped / Armory / ...LegendaryArmory)
+    # et ceux des autres onglets apparaissent, une fois chacun. Les sacs ne
+    # changent pas de forme.
+    characters_raw, err = gw2_get("characters", api_key,
+                                  params={"ids": "all", "v": "2019-12-19T00:00:00.000Z"})
     if err:
         errors.append(f"characters: {err}")
         characters_raw = []

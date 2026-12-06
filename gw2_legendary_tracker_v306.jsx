@@ -6355,7 +6355,9 @@ export default function GW2LegendaryTracker() {
   // inventories : si elles manquent, on le dit au lieu de sous-compter en silence.
   const readCharacterBags = async (tk) => {
     try {
-      const rc = await fetch(`https://api.guildwars2.com/v2/characters?ids=all&${tk}`);
+      // v306 : schema 2019-12-19, sans quoi `equipment` ne montre que l'onglet
+      // actif (meme correction que Flask v53).
+      const rc = await fetch(`https://api.guildwars2.com/v2/characters?ids=all&v=2019-12-19T00:00:00.000Z&${tk}`);
       if (!rc.ok) return { counts: {}, ok: false };
       const counts = {};
       for (const c of await rc.json()) {
