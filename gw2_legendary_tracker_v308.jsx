@@ -6160,7 +6160,7 @@ export default function GW2LegendaryTracker() {
   const obsHasTarget = obsTarget.size > 0;
   const obsTargetOwned = obsHasTarget ? [...obsTarget].filter(id => obsOwnedSet.has(id)).length : 0;
   // v307 : meme regle que piecesSuivies (grand total, projection « obtenu ») ;
-  // l'objectif complet vient des sources (`pieces` : 6 pour un set, 3 poids
+  // l'objectif par defaut vient des sources (`pieces` : 6 pour un set, 1 poids
   // pour Eikasia) au lieu d'un 6 ecrit ici.
   const obsSuivi = isArmorSet
     ? piecesSuivies(SOURCES_ALIAS?.[selectedLeg] ?? selectedLeg, armoryRaw, [...obsTarget])
@@ -8004,16 +8004,16 @@ export default function GW2LegendaryTracker() {
         const goalLabel = obsHasTarget
           ? t("obs_goal", { n: obsTarget.size, o: obsTargetOwned, r: obsRemainingCount })
           : (obsParPoids
-            ? NX({ fr: `Aucun poids sélectionné — objectif : les ${obsPiecesTotal} poids (${obsRemainingCount} restant(s), ${obsPiecesMoteur} à acheter).`,
-                   en: `No weight selected — goal: all ${obsPiecesTotal} weights (${obsRemainingCount} remaining, ${obsPiecesMoteur} to buy).` })
+            ? NX({ fr: `Aucun poids sélectionné — objectif : ${obsPiecesTotal} poids (${obsRemainingCount} restant(s), ${obsPiecesMoteur} à acheter).`,
+                   en: `No weight selected — goal: ${obsPiecesTotal} weight(s) (${obsRemainingCount} remaining, ${obsPiecesMoteur} to buy).` })
             : t("obs_goal_default", { r: obsRemainingCount }));
         return (
           <div>
             <div className="section-label">{t("tab_pieces", { n: obsOwnedSet.size, t: obsIds.length })}</div>
             <div style={{ margin: "6px 14px", padding: "10px 13px", background: "rgba(129,140,248,0.05)", border: "1px solid rgba(129,140,248,0.18)", borderRadius: "8px", fontFamily: "'Crimson Text', serif", fontSize: fs(12), color: "rgba(226,201,126,0.6)" }}>
               {obsParPoids
-                ? NX({ fr: "Touche un poids pour l'ajouter/retirer de ton objectif. ✓ = possédé (armurerie). Objectif par défaut : les 3 poids. Le premier poids vient du méta-succès ; chaque poids suivant s'achète au Mist Stranger (coût compté par le moteur).",
-                       en: "Tap a weight to add/remove it from your goal. ✓ = owned (armory). Default goal: all 3 weights. The first weight comes from the meta-achievement; each further weight is bought from the Mist Stranger (cost counted by the engine)." })
+                ? NX({ fr: "Touche un poids pour l'ajouter/retirer de ton objectif. ✓ = possédé (armurerie). Objectif par défaut : 1 poids ; touche les autres pour les ajouter. Le premier poids vient du méta-succès ; chaque poids suivant s'achète au Mist Stranger (coût compté par le moteur).",
+                       en: "Tap a weight to add/remove it from your goal. ✓ = owned (armory). Default goal: 1 weight; tap the others to add them. The first weight comes from the meta-achievement; each further weight is bought from the Mist Stranger (cost counted by the engine)." })
                 : t("obs_target_hint")}
             </div>
             <div style={{ margin: "6px 14px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>

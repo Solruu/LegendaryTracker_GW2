@@ -89448,11 +89448,11 @@
           }
         }
       },
-      "pieces": 3,
+      "pieces": 1,
       "pieces_offertes": 1,
       "pieces_note": {
-        "fr": "Une piece par poids (gants). Le premier poids vient du meta-succes ; les aretes `eikasia` decrivent un poids achete, comptees une fois par poids payant restant.",
-        "en": "One piece per weight (gloves). The first weight comes from the meta-achievement; `eikasia` edges describe one purchased weight, counted once per remaining paid weight."
+        "fr": "Objectif par defaut : 1 poids (gants), parmi les 3 de l'armurerie ; les autres ne comptent que cibles dans l'onglet Pieces. Le premier poids vient du meta-succes ; les aretes `eikasia` decrivent un poids achete, comptees une fois par poids payant restant.",
+        "en": "Default goal: 1 weight (gloves) out of the 3 in the armory; the others count only when targeted in the Pieces tab. The first weight comes from the meta-achievement; `eikasia` edges describe one purchased weight, counted once per remaining paid weight."
       },
       "armory_slot_ids": {
         "detection": "runtime_items_api",

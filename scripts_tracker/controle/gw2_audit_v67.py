@@ -1006,9 +1006,11 @@ def check_pieces_par_poids(data, errors, warnings):
         n = e.get("pieces") if isinstance(e, dict) else None
         if not isinstance(n, int) or isinstance(n, bool) or e.get("slot") == "armor_set":
             continue
+        # v67 : `pieces` est l'objectif par defaut (1 poids), comme les 6
+        # pieces d'un set parmi 18 : l'armurerie en porte un par poids.
         ids = e.get("armory_api_ids") or []
-        if len(ids) != n or len(set(ids)) != n:
-            errors.append(f"legendaries/{lid} : pieces={n} mais {len(ids)} armory_api_ids distincts attendus")
+        if len(ids) != 3 * n or len(set(ids)) != 3 * n:
+            errors.append(f"legendaries/{lid} : pieces={n} -> {3 * n} armory_api_ids distincts attendus (un par poids), {len(ids)} trouves")
         for i in ids:
             if lid not in (carte.get(str(i)) or []):
                 errors.append(f"legendaries/{lid} : armory_api_id {i} absent de _meta.armory_apiid_to_legid")
