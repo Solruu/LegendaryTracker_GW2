@@ -106,8 +106,10 @@ def main() -> int:
     # moteur v5). On rejoue chaque situation avec un set entame — 2 pieces
     # restantes sur 6, et 0 pour une armure finie — pour que les deux moteurs
     # soient compares hors du cas plein, ou le prorata est neutre.
+    # v8 : Eikasia, suivie par poids (moteur v9 / JSX v307) -- 2 poids
+    # payants, pour comparer hors du cas neutre (1).
     entame = {"perfected_envoy": 2, "obsidian": 2, "triumphant_hero": 5,
-              "ardent_glorious": 0}
+              "ardent_glorious": 0, "eikasia": 2}
     jeux = [(nom, faites, None) for nom, faites in situations(m)]
     jeux += [(nom + " / sets entames", faites, entame)
              for nom, faites in situations(m)]

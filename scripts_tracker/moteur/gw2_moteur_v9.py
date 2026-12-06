@@ -342,7 +342,16 @@ class Modele:
         armure = cible in ARMURES
         pw = (poids_par_emplacement or {}).get(cible) or {}
         n = (pieces_restantes or {}).get(cible, PIECES) if armure else PIECES
-        mults = {"": 1, "__per_piece": n, "__onetime": 1 if n > 0 else 0,
+        # v9 : PIECES PAR POIDS hors set (Eikasia : 1 emplacement x 3 poids).
+        # La legendaire porte `pieces` sans etre un set : ses aretes simples
+        # decrivent UNE piece achetee (liste du wiki). `pieces_restantes` donne
+        # alors le nombre de pieces PAYANTES restantes (l'appelant deduit
+        # `pieces_offertes`) ; absent, une piece -- le total de reference du
+        # wiki, comme avant. Meme regle cote JSX (computeGrandTotal).
+        par_piece = (not armure and cible in self.legendaires
+                     and isinstance(self.legendaires[cible].brut.get("pieces"), int))
+        n_simple = (pieces_restantes or {}).get(cible, 1) if par_piece else 1
+        mults = {"": n_simple, "__per_piece": n, "__onetime": 1 if n > 0 else 0,
                  "__per_unit": 1, "__full_set": 1 if n == PIECES else n / PIECES}
         satisfaits = self._satisfaits(cible, collections_faites)
 

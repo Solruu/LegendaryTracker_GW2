@@ -991,6 +991,38 @@ def check_cadence_flags(data, errors, warnings):
             )
 
 
+def check_pieces_par_poids(data, errors, warnings):
+    """Une legendaire suivie PAR POIDS hors set (v66 ; Eikasia, 06/12/2026).
+
+    `pieces` sans etre un set (slot != armor_set) : chaque poids est une
+    piece, ses aretes simples comptent par piece payante (moteur v9, JSX
+    v307), et « obtenu » attend que l'objectif soit complet. Il faut donc
+    un ID d'armurerie par piece, chacun projete sur la legendaire, et le
+    meme jeu d'IDs dans `armory_slot_ids` ; sinon un poids possede resterait
+    invisible et serait compte comme a acheter.
+    """
+    carte = (data.get("_meta") or {}).get("armory_apiid_to_legid") or {}
+    for lid, e in (data.get("legendaries") or {}).items():
+        n = e.get("pieces") if isinstance(e, dict) else None
+        if not isinstance(n, int) or isinstance(n, bool) or e.get("slot") == "armor_set":
+            continue
+        ids = e.get("armory_api_ids") or []
+        if len(ids) != n or len(set(ids)) != n:
+            errors.append(f"legendaries/{lid} : pieces={n} mais {len(ids)} armory_api_ids distincts attendus")
+        for i in ids:
+            if lid not in (carte.get(str(i)) or []):
+                errors.append(f"legendaries/{lid} : armory_api_id {i} absent de _meta.armory_apiid_to_legid")
+        slots = e.get("armory_slot_ids") or {}
+        par_poids = set()
+        for w in ("light_ids", "medium_ids", "heavy_ids"):
+            par_poids |= set((slots.get(w) or {}).values())
+        if par_poids != set(ids):
+            errors.append(f"legendaries/{lid} : armory_slot_ids ne couvre pas exactement armory_api_ids")
+        off = e.get("pieces_offertes", 0)
+        if not isinstance(off, int) or isinstance(off, bool) or not 0 <= off <= n:
+            errors.append(f"legendaries/{lid} : pieces_offertes doit etre un entier entre 0 et {n}")
+
+
 def check_cadence_routes(data, errors, warnings):
     """`cadence.sources[].route` relie une voie a une option de choix (v63).
 
@@ -2649,6 +2681,8 @@ def main() -> int:
     check_alt_groups(data, errors, warnings)
     # v63 : une source de cadence liee a une voie d'achat nomme une option reelle
     check_cadence_routes(data, errors, warnings)
+    # v66 : une legendaire suivie par poids a un ID d'armurerie par piece
+    check_pieces_par_poids(data, errors, warnings)
 
     # Une voie gratuite passe devant l'accelerateur paye au comptoir
     check_source_gratuite_en_premier(data, errors, warnings)
