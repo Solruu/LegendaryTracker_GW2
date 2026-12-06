@@ -50,6 +50,8 @@ from pathlib import Path
 # ou poids voisins.
 ARMURES = frozenset({"perfected_envoy", "obsidian", "triumphant_hero", "ardent_glorious"})
 ARMOR_SLOTS = ("helm", "shoulders", "chest", "gloves", "legs", "boots")
+# v10 : emplacements ecrits autrement ailleurs (collections Arcanum : « head »).
+SLOT_MOTEUR = {"head": "helm"}
 PIECES = 6
 SUFFIXES = (("", 1), ("__per_piece", PIECES), ("__onetime", 1),
             ("__per_unit", 1), ("__full_set", 1))
@@ -284,7 +286,9 @@ class Modele:
                poids_par_emplacement: dict | None = None,
                pieces_restantes: dict | None = None,
                perimetre=None,
-               stocks: dict | None = None):
+               stocks: dict | None = None,
+               copies: dict | None = None,
+               _sans_etapes: bool = False):
         """Ce que le tracker AFFICHE pour une cible : cles a plat plus cascade.
 
         `pieces_restantes` : {armure: n}, le nombre de pieces d'un set qu'il
@@ -321,6 +325,37 @@ class Modele:
         appelants la recalculaient chacun de leur cote, et pas pareil : l'un
         oubliait la contribution des choix.
         """
+        # v10 : EXEMPLAIRES. `copies` : {cible: [premier, supplementaires]}.
+        # Le premier exemplaire coute ce que la cible coute aujourd'hui
+        # (collections comprises) ; chaque exemplaire supplementaire ne refait
+        # QUE la fabrication -- les collections sont des succes de compte,
+        # faits une fois -- donc ni cout d'etape, ni composant satisfait par
+        # une etape. [0, k] : la cible est deja possedee, k de plus. Absent :
+        # [1, 0], un exemplaire, comme avant. Meme regle cote JSX
+        # (computeGrandTotal, 5e argument), comparee par la conformite.
+        cp = (copies or {}).get(cible) if perimetre is None else None
+        if cp is not None and list(cp) != [1, 0]:
+            premier, supp = int(cp[0]), int(cp[1])
+            t: dict[str, float] = {}
+            pose: dict[str, float] = {}
+            parts = []
+            if premier:
+                parts.append((1, dict(collections_faites=collections_faites,
+                                      stocks=stocks)))
+            if supp:
+                parts.append((supp, dict(collections_faites=None,
+                                         stocks=None if premier else stocks,
+                                         _sans_etapes=True)))
+            for k, kw in parts:
+                a, b = self.totaux(cible, selection, True,
+                                   poids_par_emplacement=poids_par_emplacement,
+                                   pieces_restantes=pieces_restantes, **kw)
+                for cid, v in a.items():
+                    t[cid] = t.get(cid, 0) + v * k
+                for cid, v in b.items():
+                    pose[cid] = pose.get(cid, 0) + v * k
+            return (t, pose) if detail else t
+
         # Une cible COMPOSEE ne possede aucun composant en propre : elle vaut N
         # exemplaires d'autres cibles. `upgrades_combined` est la seule pour
         # l'instant -- 6 runes, 2 cachets, 1 relique. Avant, son total valait
@@ -342,6 +377,14 @@ class Modele:
         armure = cible in ARMURES
         pw = (poids_par_emplacement or {}).get(cible) or {}
         n = (pieces_restantes or {}).get(cible, PIECES) if armure else PIECES
+        # v10 : les pieces peuvent etre DONNEES une a une, [[poids, emplacement],
+        # ...] -- ce que l'onglet Pieces coche. Chaque piece compte alors son
+        # cout exact (cle __piece_{poids}_{emplacement}), plus de prorata ni de
+        # poids par defaut. Un entier garde l'ancienne lecture (outils Python,
+        # total de reference du wiki : un set complet, leger).
+        liste = n if isinstance(n, (list, tuple)) else None
+        if liste is not None:
+            n = len(liste)
         # v9 : PIECES PAR POIDS hors set (Eikasia : 1 emplacement x 3 poids).
         # La legendaire porte `pieces` sans etre un set : ses aretes simples
         # decrivent UNE piece achetee (liste du wiki). `pieces_restantes` donne
@@ -351,6 +394,10 @@ class Modele:
         par_piece = (not armure and cible in self.legendaires
                      and isinstance(self.legendaires[cible].brut.get("pieces"), int))
         n_simple = (pieces_restantes or {}).get(cible, 1) if par_piece else 1
+        if isinstance(n_simple, (list, tuple)):
+            n_simple = len(n_simple)
+        if armure and liste is not None and not liste:
+            n_simple = 0  # v10 : rien de coche, rien du set (precurseur compris)
         mults = {"": n_simple, "__per_piece": n, "__onetime": 1 if n > 0 else 0,
                  "__per_unit": 1, "__full_set": 1 if n == PIECES else n / PIECES}
         satisfaits = self._satisfaits(cible, collections_faites)
@@ -378,7 +425,12 @@ class Modele:
                 v = q.get(cible + suf)
                 if isinstance(v, (int, float)) and not isinstance(v, bool):
                     t[cid] = t.get(cid, 0) + v * mults[suf]
-            if armure:
+            if armure and liste is not None:
+                for poids, slot in liste:
+                    v = q.get(f"{cible}__piece_{poids}_{slot}")
+                    if isinstance(v, (int, float)) and not isinstance(v, bool):
+                        t[cid] = t.get(cid, 0) + v
+            elif armure:
                 for slot in ARMOR_SLOTS:
                     poids = pw.get(slot, "light")
                     v = q.get(f"{cible}__piece_{poids}_{slot}")
@@ -393,7 +445,19 @@ class Modele:
         # le sens direct que `component` ne portait pas. Meme regle que le JSX,
         # au meme endroit : avant la cascade, et sans statut l'etape est reputee
         # non faite. Le test de conformite compare les deux.
-        for item, faite in self._etapes(cible, collections_faites, perimetre):
+        # v10 : pieces DONNEES une a une -> seules les collections utiles a
+        # la selection coutent : une collection liee a un emplacement
+        # (`slot`, Arcanum d'Obsidienne) si une piece cochee l'occupe, une
+        # collection sans emplacement si au moins une piece est cochee.
+        etapes_cles = perimetre
+        liste_p = (pieces_restantes or {}).get(cible) if perimetre is None else None
+        if isinstance(liste_p, (list, tuple)) and cible in self.legendaires:
+            occupes = {SLOT_MOTEUR.get(str(sl), sl) for _, sl in liste_p}
+            etapes_cles = [k for k, col in (self.legendaires[cible].brut.get("collections") or {}).items()
+                           if isinstance(col, dict) and (
+                               (SLOT_MOTEUR.get(str(col["slot"]), col["slot"]) in occupes) if col.get("slot")
+                               else bool(liste_p))]
+        for item, faite in (() if _sans_etapes else self._etapes(cible, collections_faites, etapes_cles)):
             cout = item.get("cost")
             if not cout or faite:
                 continue

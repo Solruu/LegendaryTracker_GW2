@@ -21446,7 +21446,15 @@
       "farmable": false,
       "qty": {
         "eikasia": 1,
-        "obsidian__full_set": 3
+        "obsidian__piece_light_helm": 1,
+        "obsidian__piece_light_shoulders": 1,
+        "obsidian__piece_light_chest": 1,
+        "obsidian__piece_medium_helm": 1,
+        "obsidian__piece_medium_shoulders": 1,
+        "obsidian__piece_medium_chest": 1,
+        "obsidian__piece_heavy_helm": 1,
+        "obsidian__piece_heavy_shoulders": 1,
+        "obsidian__piece_heavy_chest": 1
       },
       "needed_for": [
         "armor_obsidian_full_set",
@@ -21469,7 +21477,15 @@
       "farmable": false,
       "qty": {
         "eikasia": 1,
-        "obsidian__full_set": 3
+        "obsidian__piece_light_gloves": 1,
+        "obsidian__piece_light_legs": 1,
+        "obsidian__piece_light_boots": 1,
+        "obsidian__piece_medium_gloves": 1,
+        "obsidian__piece_medium_legs": 1,
+        "obsidian__piece_medium_boots": 1,
+        "obsidian__piece_heavy_gloves": 1,
+        "obsidian__piece_heavy_legs": 1,
+        "obsidian__piece_heavy_boots": 1
       },
       "needed_for": [
         "armor_obsidian_full_set",
@@ -89451,8 +89467,8 @@
       "pieces": 1,
       "pieces_offertes": 1,
       "pieces_note": {
-        "fr": "Objectif par defaut : 1 poids (gants), parmi les 3 de l'armurerie ; les autres ne comptent que cibles dans l'onglet Pieces. Le premier poids vient du meta-succes ; les aretes `eikasia` decrivent un poids achete, comptees une fois par poids payant restant.",
-        "en": "Default goal: 1 weight (gloves) out of the 3 in the armory; the others count only when targeted in the Pieces tab. The first weight comes from the meta-achievement; `eikasia` edges describe one purchased weight, counted once per remaining paid weight."
+        "fr": "Une piece par poids (gants), 3 dans l'armurerie. Aucun objectif par defaut : seuls les poids coches comptent. Le premier poids vient du meta-succes ; les aretes `eikasia` decrivent un poids achete, comptees une fois par poids payant coche.",
+        "en": "One piece per weight (gloves), 3 in the armory. No default goal: only ticked weights count. The first weight comes from the meta-achievement; `eikasia` edges describe one purchased weight, counted once per ticked paid weight."
       },
       "armory_slot_ids": {
         "detection": "runtime_items_api",
@@ -97233,9 +97249,9 @@
         "provisioner_token"
       ],
       "composition": {
-        "legendary_sigil": 1,
-        "legendary_rune": 1,
-        "legendary_relic": 1
+        "legendary_sigil": 0,
+        "legendary_rune": 0,
+        "legendary_relic": 0
       }
     },
     "weapons_tracker": {

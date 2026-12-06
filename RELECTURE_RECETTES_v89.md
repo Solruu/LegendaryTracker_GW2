@@ -1,6 +1,6 @@
 # Relecture des recettes, légendaire par légendaire
 
-Source : `gw2_sources_v480.json` — généré par `gw2_relecture_recettes_v7.py`.
+Source : `gw2_sources_v481.json` — généré par `gw2_relecture_recettes_v7.py`.
 L'outil descend depuis chaque légendaire et compare, à chaque nœud, les
 enfants déclarés à la recette lue sur sa capture. Appariement par apiId
 d'abord (591 composants sur 601 en portent un), par nom en dernier recours,
@@ -45,14 +45,14 @@ rencontrent : un composant est une unité de craft, pas une ligne par cible.
 
 | nœud | ingrédient / enfant | qté | lu sur | appariement | réclamé par |
 |---|---|---:|---|---|---|
-| `bone` | `Bone_Shard` |  | `bone` | sous une feuille | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+49) |
-| `claw` | `Small_Claw` |  | `claw` | sous une feuille | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+49) |
-| `fang` | `Small_Fang` |  | `fang` | sous une feuille | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+49) |
 | `obsidian_shard` | `Mini_Risen_Priest_of_Balthazar` |  | `obsidian_shard` | sous une feuille | `ad_infinitum`, `ardent_glorious`, `aurora` … (+49) |
-| `scale` | `Small_Scale` |  | `scale` | sous une feuille | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+49) |
-| `totem` | `Small_Totem` |  | `totem` | sous une feuille | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+49) |
-| `venom_sac` | `Small_Venom_Sac` |  | `venom_sac` | sous une feuille | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+49) |
-| `vial_of_blood` | `Vial_of_Thin_Blood` |  | `vial_of_blood` | sous une feuille | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+49) |
+| `bone` | `Bone_Shard` |  | `bone` | sous une feuille | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+48) |
+| `claw` | `Small_Claw` |  | `claw` | sous une feuille | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+48) |
+| `fang` | `Small_Fang` |  | `fang` | sous une feuille | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+48) |
+| `scale` | `Small_Scale` |  | `scale` | sous une feuille | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+48) |
+| `totem` | `Small_Totem` |  | `totem` | sous une feuille | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+48) |
+| `venom_sac` | `Small_Venom_Sac` |  | `venom_sac` | sous une feuille | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+48) |
+| `vial_of_blood` | `Vial_of_Thin_Blood` |  | `vial_of_blood` | sous une feuille | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+48) |
 | `mithril_ingot` | `Mithril_Ore` |  | `mithril_ingot` | sous une feuille | `ad_infinitum`, `gen1_bolt`, `gen1_frostfang` … (+33) |
 | `orichalcum_ingot` | `Orichalcum_Ore` |  | `orichalcum_ingot` | sous une feuille | `ad_infinitum`, `endless_summer`, `gen1_bolt` … (+32) |
 | `hard_wood_plank` | `Hard_Wood_Log` |  | `hard_wood_plank` | sous une feuille | `ad_infinitum`, `gen1_frenzy`, `gen1_howler` … (+28) |
@@ -182,29 +182,29 @@ rencontrent : un composant est une unité de craft, pas une ligne par cible.
 
 | nœud | ingrédient / enfant | qté | lu sur | appariement | réclamé par |
 |---|---|---:|---|---|---|
-| `mystic_clover` | `4 ingrédients` |  | `mystic_clover` | feuille assumée | `ad_infinitum`, `aetheric_anchor`, `ardent_glorious` … (+72) |
-| `large_bone` | `3 ingrédients` |  | `large_bone` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+50) |
-| `large_claw` | `3 ingrédients` |  | `large_claw` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+50) |
-| `large_scale` | `3 ingrédients` |  | `large_scale` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+50) |
-| `vial_of_potent_blood` | `3 ingrédients` |  | `vial_of_potent_blood` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+50) |
-| `bone` | `3 ingrédients` |  | `bone` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+49) |
-| `claw` | `3 ingrédients` |  | `claw` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+49) |
-| `engraved_totem` | `3 ingrédients` |  | `engraved_totem` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+49) |
-| `fang` | `3 ingrédients` |  | `fang` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+49) |
-| `full_venom_sac` | `3 ingrédients` |  | `full_venom_sac` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+49) |
-| `heavy_bone` | `3 ingrédients` |  | `heavy_bone` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+49) |
-| `intricate_totem` | `3 ingrédients` |  | `intricate_totem` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+49) |
-| `large_fang` | `3 ingrédients` |  | `large_fang` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+49) |
+| `mystic_clover` | `4 ingrédients` |  | `mystic_clover` | feuille assumée | `ad_infinitum`, `aetheric_anchor`, `ardent_glorious` … (+71) |
+| `large_bone` | `3 ingrédients` |  | `large_bone` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+49) |
+| `large_claw` | `3 ingrédients` |  | `large_claw` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+49) |
+| `large_scale` | `3 ingrédients` |  | `large_scale` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+49) |
 | `obsidian_shard` | `3 ingrédients` |  | `obsidian_shard` | feuille assumée | `ad_infinitum`, `ardent_glorious`, `aurora` … (+49) |
-| `potent_venom_sac` | `3 ingrédients` |  | `potent_venom_sac` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+49) |
-| `scale` | `3 ingrédients` |  | `scale` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+49) |
-| `sharp_claw` | `3 ingrédients` |  | `sharp_claw` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+49) |
-| `sharp_fang` | `3 ingrédients` |  | `sharp_fang` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+49) |
-| `smooth_scale` | `3 ingrédients` |  | `smooth_scale` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+49) |
-| `totem` | `3 ingrédients` |  | `totem` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+49) |
-| `venom_sac` | `3 ingrédients` |  | `venom_sac` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+49) |
-| `vial_of_blood` | `3 ingrédients` |  | `vial_of_blood` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+49) |
-| `vial_of_thick_blood` | `3 ingrédients` |  | `vial_of_thick_blood` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+49) |
+| `vial_of_potent_blood` | `3 ingrédients` |  | `vial_of_potent_blood` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+49) |
+| `bone` | `3 ingrédients` |  | `bone` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+48) |
+| `claw` | `3 ingrédients` |  | `claw` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+48) |
+| `engraved_totem` | `3 ingrédients` |  | `engraved_totem` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+48) |
+| `fang` | `3 ingrédients` |  | `fang` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+48) |
+| `full_venom_sac` | `3 ingrédients` |  | `full_venom_sac` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+48) |
+| `heavy_bone` | `3 ingrédients` |  | `heavy_bone` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+48) |
+| `intricate_totem` | `3 ingrédients` |  | `intricate_totem` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+48) |
+| `large_fang` | `3 ingrédients` |  | `large_fang` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+48) |
+| `potent_venom_sac` | `3 ingrédients` |  | `potent_venom_sac` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+48) |
+| `scale` | `3 ingrédients` |  | `scale` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+48) |
+| `sharp_claw` | `3 ingrédients` |  | `sharp_claw` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+48) |
+| `sharp_fang` | `3 ingrédients` |  | `sharp_fang` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+48) |
+| `smooth_scale` | `3 ingrédients` |  | `smooth_scale` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+48) |
+| `totem` | `3 ingrédients` |  | `totem` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+48) |
+| `venom_sac` | `3 ingrédients` |  | `venom_sac` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+48) |
+| `vial_of_blood` | `3 ingrédients` |  | `vial_of_blood` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+48) |
+| `vial_of_thick_blood` | `3 ingrédients` |  | `vial_of_thick_blood` | feuille assumée | `aetheric_anchor`, `ardent_glorious`, `aurora` … (+48) |
 | `elder_wood_plank` | `1 ingrédients` |  | `elder_wood_plank` | feuille assumée | `ad_infinitum`, `gen1_frenzy`, `gen1_howler` … (+33) |
 | `mithril_ingot` | `1 ingrédients` |  | `mithril_ingot` | feuille assumée | `ad_infinitum`, `gen1_bolt`, `gen1_frostfang` … (+33) |
 | `orichalcum_ingot` | `1 ingrédients` |  | `orichalcum_ingot` | feuille assumée | `ad_infinitum`, `endless_summer`, `gen1_bolt` … (+32) |
@@ -213,8 +213,8 @@ rencontrent : un composant est une unité de craft, pas une ligne par cible.
 | `seasoned_wood_plank` | `1 ingrédients` |  | `seasoned_wood_plank` | feuille assumée | `ad_infinitum`, `gen1_frenzy`, `gen1_howler` … (+28) |
 | `ancient_wood_plank` | `1 ingrédients` |  | `ancient_wood_plank` | feuille assumée | `ad_infinitum`, `gen1_frenzy`, `gen1_howler` … (+21) |
 | `bolt_of_gossamer` | `1 ingrédients` |  | `bolt_of_gossamer` | feuille assumée | `ad_infinitum`, `gen1_bolt`, `gen1_quip` … (+20) |
-| `exotic_essence_of_luck` | `1 ingrédients` |  | `exotic_essence_of_luck` | feuille assumée | `aetheric_anchor`, `eikasia`, `gen3_aurenes_argument` … (+20) |
 | `iron_ore` | `3 ingrédients` |  | `iron_ore` | feuille assumée | `ad_infinitum`, `gen1_the_juggernaut`, `gen2_claw_of_the_khan_ur` … (+20) |
+| `exotic_essence_of_luck` | `1 ingrédients` |  | `exotic_essence_of_luck` | feuille assumée | `aetheric_anchor`, `eikasia`, `gen3_aurenes_argument` … (+19) |
 | `iron_ingot` | `1 ingrédients` |  | `iron_ingot` | feuille assumée | `ad_infinitum`, `gen2_claw_of_the_khan_ur`, `gen2_eureka` … (+19) |
 | `soft_wood_plank` | `1 ingrédients` |  | `soft_wood_plank` | feuille assumée | `ad_infinitum`, `gen2_eureka`, `gen2_flames_of_war` … (+19) |
 | `platinum_ingot` | `1 ingrédients` |  | `platinum_ingot` | feuille assumée | `gen1_bolt`, `gen1_frostfang`, `gen1_incinerator` … (+14) |

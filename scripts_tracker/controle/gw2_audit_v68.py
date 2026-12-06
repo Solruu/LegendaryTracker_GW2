@@ -493,6 +493,12 @@ def _totaux_caches(legid):
     return _CACHE_TOTAUX[legid]
 
 
+def _composition_de(legid):
+    """Membres declares d'une cible composee (champ `composition`), ou {}."""
+    l = ((_DATA_COURANTE or {}).get("legendaries") or {}).get(legid)
+    return (l.get("composition") or {}) if isinstance(l, dict) else {}
+
+
 def _atteint(cid, legid, comps, profondeur=0):
     """Le composant atteint-il ce legendaire, en direct ou par la cascade ?
 
@@ -512,6 +518,13 @@ def _atteint(cid, legid, comps, profondeur=0):
     atteint la cible s'il figure a son total.
     """
     if _totaux_caches(legid).get(cid):
+        return True
+    # v68 : une cible COMPOSEE relie ce que relie l'un de ses membres, quel
+    # que soit le nombre demande. La composition par defaut est 0 de chaque
+    # depuis le tracker neutre (sources v481) : son total est vide, ses liens
+    # ne le sont pas.
+    compo = _composition_de(legid)
+    if compo and any(_totaux_caches(m).get(cid) for m in compo):
         return True
     # v46 : un surcout conditionnel RELIE bel et bien le composant a la cible,
     # meme quand il vaut zero tant que les etapes de collection ne sont pas

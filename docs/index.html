@@ -179,9 +179,9 @@ const I18N = {
     raids_wings_note: "Wings 5–6–7 (PoF) required for the 3 collections. Gift of Compassion sold by Scholar Glenna in any wing.",
     wb_req_note: "Requires WvW rank 350 + Commander's Compendium (300g + 250 Badges) for the last Warcry tier. Minimum 6 weeks (2450 tickets at 365+90/week).",
     ach_locked: "Locked",
-    obs_target_hint: "Tap a piece to add/remove it from your goal. ✓ = owned (armory). Default goal: 1 full set (6 pieces).",
+    obs_target_hint: "Tap a piece to add/remove it from your goal; its weight and slot set its exact cost. ✓ = owned (armory). Nothing is counted without a selection.",
     obs_goal: "Goal: {n} piece(s) targeted — {o} owned, {r} remaining",
-    obs_goal_default: "No piece selected — costs shown for 1 full set ({r} remaining).",
+    obs_goal_default: "No piece selected — nothing counted.",
     obs_sync: "⟳ Sync armory",
     obs_resolving: "Resolving piece names via GW2 API…",
     obs_arcanum_title: "Arcanum achievements — Legendary Armor: Astral X",
@@ -436,9 +436,9 @@ const I18N = {
     raids_wings_note: "Wings 5–6–7 (PoF) obligatoires pour les 3 collections. Gift of Compassion vendu par Scholar Glenna dans n'importe quelle wing.",
     wb_req_note: "Requiert rang McM 350 + Commander's Compendium (300 po + 250 Badges) pour le dernier palier de Warcry. Minimum 6 semaines (2450 tickets à 365+90/sem).",
     ach_locked: "Verrouillé",
-    obs_target_hint: "Touche une pièce pour l'ajouter/retirer de ton objectif. ✓ = possédée (armurerie). Objectif par défaut : 1 set complet (6 pièces).",
+    obs_target_hint: "Touche une pièce pour l'ajouter/retirer de ton objectif ; son poids et son emplacement fixent son coût exact. ✓ = possédée (armurerie). Rien n'est compté sans sélection.",
     obs_goal: "Objectif : {n} pièce(s) ciblée(s) — {o} possédée(s), {r} restante(s)",
-    obs_goal_default: "Aucune pièce sélectionnée — coûts affichés pour 1 set complet ({r} restantes).",
+    obs_goal_default: "Aucune pièce sélectionnée — rien n'est compté.",
     obs_sync: "⟳ Sync armurerie",
     obs_resolving: "Résolution des noms de pièces via l'API GW2…",
     obs_arcanum_title: "Achievements Arcanum — Legendary Armor: Astral X",
@@ -22328,7 +22328,15 @@ const SOURCES_DB = {
       "farmable": false,
       "qty": {
         "eikasia": 1,
-        "obsidian__full_set": 3
+        "obsidian__piece_light_helm": 1,
+        "obsidian__piece_light_shoulders": 1,
+        "obsidian__piece_light_chest": 1,
+        "obsidian__piece_medium_helm": 1,
+        "obsidian__piece_medium_shoulders": 1,
+        "obsidian__piece_medium_chest": 1,
+        "obsidian__piece_heavy_helm": 1,
+        "obsidian__piece_heavy_shoulders": 1,
+        "obsidian__piece_heavy_chest": 1
       },
       "needed_for": [
         "armor_obsidian_full_set",
@@ -22351,7 +22359,15 @@ const SOURCES_DB = {
       "farmable": false,
       "qty": {
         "eikasia": 1,
-        "obsidian__full_set": 3
+        "obsidian__piece_light_gloves": 1,
+        "obsidian__piece_light_legs": 1,
+        "obsidian__piece_light_boots": 1,
+        "obsidian__piece_medium_gloves": 1,
+        "obsidian__piece_medium_legs": 1,
+        "obsidian__piece_medium_boots": 1,
+        "obsidian__piece_heavy_gloves": 1,
+        "obsidian__piece_heavy_legs": 1,
+        "obsidian__piece_heavy_boots": 1
       },
       "needed_for": [
         "armor_obsidian_full_set",
@@ -90333,8 +90349,8 @@ const SOURCES_DB = {
       "pieces": 1,
       "pieces_offertes": 1,
       "pieces_note": {
-        "fr": "Objectif par defaut : 1 poids (gants), parmi les 3 de l'armurerie ; les autres ne comptent que cibles dans l'onglet Pieces. Le premier poids vient du meta-succes ; les aretes `eikasia` decrivent un poids achete, comptees une fois par poids payant restant.",
-        "en": "Default goal: 1 weight (gloves) out of the 3 in the armory; the others count only when targeted in the Pieces tab. The first weight comes from the meta-achievement; `eikasia` edges describe one purchased weight, counted once per remaining paid weight."
+        "fr": "Une piece par poids (gants), 3 dans l'armurerie. Aucun objectif par defaut : seuls les poids coches comptent. Le premier poids vient du meta-succes ; les aretes `eikasia` decrivent un poids achete, comptees une fois par poids payant coche.",
+        "en": "One piece per weight (gloves), 3 in the armory. No default goal: only ticked weights count. The first weight comes from the meta-achievement; `eikasia` edges describe one purchased weight, counted once per ticked paid weight."
       },
       "armory_slot_ids": {
         "detection": "runtime_items_api",
@@ -98115,9 +98131,9 @@ const SOURCES_DB = {
         "provisioner_token"
       ],
       "composition": {
-        "legendary_sigil": 1,
-        "legendary_rune": 1,
-        "legendary_relic": 1
+        "legendary_sigil": 0,
+        "legendary_rune": 0,
+        "legendary_relic": 0
       }
     },
     "weapons_tracker": {
@@ -106577,9 +106593,39 @@ function legsParPoids() {
     .filter(([k, v]) => !ARMOR_IDS.includes(k) && Number.isInteger(v?.pieces))
     .map(([k]) => k);
 }
-// {restantes, payantes} d'une legendaire suivie par piece (set ou par poids),
-// meme regle que le compteur de l'onglet Pieces : pieces ciblees non
-// possedees s'il y a une cible, sinon l'objectif complet moins les possedees.
+// v309 : correspondance id d'armurerie -> [poids, emplacement] des pieces,
+// au format du moteur ("light", "helm"...). Sources (`armory_slot_ids`) d'abord,
+// puis ce que l'onglet Pieces a resolu via /v2/items (persiste par
+// memoriserPieces) : la cible stocke des ids, le cout exact se lit ici.
+const PIECES_MAP_KEY = "gw2_armor_pieces_map_v1";
+const SLOT_MOTEUR = { head: "helm", helm: "helm", shoulders: "shoulders", chest: "chest", coat: "chest",
+                      gloves: "gloves", legs: "legs", leggings: "legs", boots: "boots" };
+function memoriserPieces(items) {
+  let m = {};
+  try { m = JSON.parse(localStorage.getItem(PIECES_MAP_KEY) ?? "{}") ?? {}; } catch (_) { m = {}; }
+  for (const [id, info] of Object.entries(items ?? {})) {
+    const p = String(info?.weight ?? "").toLowerCase();
+    const sl = SLOT_MOTEUR[String(info?.slot ?? "").toLowerCase()];
+    if (["light", "medium", "heavy"].includes(p) && sl) m[id] = [p, sl];
+  }
+  try { localStorage.setItem(PIECES_MAP_KEY, JSON.stringify(m)); } catch (_) {}
+}
+function pieceDe(aid, id) {
+  const slots = SOURCES_DB?.legendaries?.[aid]?.armory_slot_ids ?? {};
+  for (const p of ["light", "medium", "heavy"]) {
+    for (const [sl, v] of Object.entries(slots[`${p}_ids`] ?? {})) {
+      if (Number(v) === Number(id)) return [p, SLOT_MOTEUR[sl] ?? sl];
+    }
+  }
+  try { return (JSON.parse(localStorage.getItem(PIECES_MAP_KEY) ?? "{}") ?? {})[String(id)] ?? [null, null]; }
+  catch (_) { return [null, null]; }
+}
+// Suivi d'une legendaire par piece (set ou par poids). v309 : AUCUN objectif
+// par defaut -- le tracker compte ce qui est coche, rien d'autre. Sans
+// selection, rien a fabriquer ; « obtenue » quand toutes les pieces cochees
+// sont possedees, ou, sans selection, toutes les pieces de l'armurerie.
+// `liste` : les pieces PAYANTES ([poids, emplacement]), ce que le moteur compte
+// (Eikasia : le premier poids vient du meta-succes tant qu'aucun n'est possede).
 function piecesSuivies(aid, armory, cibleOverride) {
   const src = SOURCES_DB?.legendaries?.[aid] ?? {};
   const ids = LEGENDARIES?.[aid]?.armoryApiIds ?? src.armory_api_ids ?? [];
@@ -106589,42 +106635,87 @@ function piecesSuivies(aid, armory, cibleOverride) {
     try { cible = JSON.parse(localStorage.getItem(`gw2_${aid}_target_v1`) ?? "[]") ?? []; }
     catch (_) { cible = []; }
   }
-  const total = Number.isInteger(src.pieces) ? src.pieces : ARMOR_PIECE_COUNT;
   const nPos = ids.filter(possede).length;
-  const restantes = cible.length
-    ? Math.max(0, cible.filter(id => !possede(id)).length)
-    : Math.max(0, total - nPos);
+  const manquantes = cible.filter(id => !possede(id));
   const offertes = Math.max(0, (src.pieces_offertes ?? 0) - nPos);
-  return { restantes, payantes: Math.max(0, restantes - offertes), possedees: nPos };
+  const liste = manquantes.slice(offertes).map(id => pieceDe(aid, id));
+  return {
+    restantes: manquantes.length,
+    payantes: liste.length,
+    liste,
+    possedees: nPos,
+    obtenue: cible.length ? manquantes.length === 0 : (ids.length > 0 && nPos === ids.length),
+  };
 }
-// Projection armurerie -> legendaires obtenues. Une legendaire suivie par
-// piece n'est obtenue que lorsqu'il ne reste plus aucune piece a son objectif :
-// une piece d'un set, ou un poids d'Eikasia, ne suffisaient pas (v307).
+// v309 : EXEMPLAIRES d'un legendaire non unique (armory_max_count > 1 :
+// armes, Conflux, Endless Summer, Stella Radians, Strife Unending, runes,
+// cachets). Le nombre VOULU (defaut 1) se regle dans son onglet ; le nombre
+// possede vient des comptes de l'armurerie (/v2/account/legendaryarmory).
+const COPIES_KEY = "gw2_copies_v1";
+const ARMORY_COUNTS_KEY = "gw2_armory_counts_v1";
+function maxExemplaires(legId) {
+  const m = SOURCES_DB?.legendaries?.[SOURCES_ALIAS?.[legId] ?? legId]?.armory_max_count;
+  return Number.isInteger(m) ? m : 1;
+}
+function copiesVoulues(legId) {
+  try {
+    const v = (JSON.parse(localStorage.getItem(COPIES_KEY) ?? "{}") ?? {})[legId];
+    return Number.isInteger(v) && v >= 1 ? Math.min(v, maxExemplaires(legId)) : 1;
+  } catch (_) { return 1; }
+}
+function ecrireCopies(legId, n) {
+  let all = {};
+  try { all = JSON.parse(localStorage.getItem(COPIES_KEY) ?? "{}") ?? {}; } catch (_) { all = {}; }
+  all[legId] = Math.max(1, Math.min(maxExemplaires(legId), Math.floor(n)));
+  try { localStorage.setItem(COPIES_KEY, JSON.stringify(all)); } catch (_) {}
+  try { window.dispatchEvent(new Event("gw2-alt-change")); } catch (_) {}
+}
+function exemplairesPossedes(legId, rawSet) {
+  let counts = {};
+  try { counts = JSON.parse(localStorage.getItem(ARMORY_COUNTS_KEY) ?? "{}") ?? {}; } catch (_) { counts = {}; }
+  let n = 0;
+  for (const [apiId, legIds] of Object.entries(armoryReverseMap())) {
+    if (!legIds.includes(legId)) continue;
+    if (typeof counts[apiId] === "number") n += counts[apiId];
+    else if (rawSet?.has?.(Number(apiId))) n += 1;
+  }
+  return n;
+}
+// {legId: [premier, supplementaires]} pour les legendaires non uniques dont
+// la demande differe d'un exemplaire neuf. [0, 0] : assez d'exemplaires.
+function copiesRestantes(rawSet) {
+  const out = {};
+  for (const lid of Object.keys(SOURCES_DB?.legendaries ?? {})) {
+    if (maxExemplaires(lid) <= 1) continue;
+    const pos = exemplairesPossedes(lid, rawSet);
+    const reste = Math.max(0, copiesVoulues(lid) - pos);
+    const premier = pos === 0 && reste > 0 ? 1 : 0;
+    const c = [premier, reste - premier];
+    if (!(c[0] === 1 && c[1] === 0)) out[lid] = c;
+  }
+  return out;
+}
+// Projection armurerie -> legendaires obtenues. Suivie par piece : obtenue
+// quand l'objectif coche est complet (v307/v309). Non unique : obtenue quand
+// le nombre voulu d'exemplaires est atteint.
 function projeteArmurerie(rawSet) {
   const reverseMap = armoryReverseMap();
   const parPiece = new Set([...ARMOR_IDS, ...legsParPoids()]);
   const s = new Set();
   for (const id of rawSet) {
     for (const lid of reverseMap[String(id)] ?? []) {
-      if (parPiece.has(lid) && piecesSuivies(lid, rawSet).restantes > 0) continue;
+      if (parPiece.has(lid)) { if (!piecesSuivies(lid, rawSet).obtenue) continue; }
+      else if (maxExemplaires(lid) > 1 && exemplairesPossedes(lid, rawSet) < copiesVoulues(lid)) continue;
       s.add(lid);
     }
   }
   return s;
 }
+// Pieces a compter par legendaire suivie par piece : la LISTE des pieces
+// payantes cochees, [poids, emplacement] chacune (v309, plus de nombre).
 function piecesRestantesArmures(armory) {
   const out = {};
-  const possede = (id) => !!armory?.has?.(id);
-  for (const aid of legsParPoids()) out[aid] = piecesSuivies(aid, armory).payantes;
-  for (const aid of ARMOR_IDS) {
-    const ids = LEGENDARIES?.[aid]?.armoryApiIds ?? [];
-    let cible = [];
-    try { cible = JSON.parse(localStorage.getItem(`gw2_${aid}_target_v1`) ?? "[]") ?? []; }
-    catch (_) { cible = []; }
-    out[aid] = cible.length
-      ? Math.max(0, cible.filter(id => !possede(id)).length)
-      : Math.max(0, ARMOR_PIECE_COUNT - ids.filter(possede).length);
-  }
+  for (const aid of [...legsParPoids(), ...ARMOR_IDS]) out[aid] = piecesSuivies(aid, armory).liste;
   return out;
 }
 
@@ -107334,9 +107425,43 @@ function ecrireComposition(cible, membre, n) {
   try { window.dispatchEvent(new Event("gw2-alt-change")); } catch (_) {}
 }
 
-function computeGrandTotal(selectedIds, collectionsByLeg, piecesRestantes, perimetre) {
+function computeGrandTotal(selectedIds, collectionsByLeg, piecesRestantes, perimetre, copies, opts = {}) {
   const cc = SOURCES_DB?.craft_components ?? {};
   const dansPerimetre = (cle) => !perimetre || perimetre.includes(cle);
+  // v309 : EXEMPLAIRES. `copies` : {cible: [premier, supplementaires]}. Le
+  // premier exemplaire coute ce que la cible coute aujourd'hui (collections
+  // comprises) ; chaque exemplaire de plus ne refait QUE la fabrication -- les
+  // collections sont des succes de compte, faits une fois. [0, k] : deja
+  // possedee, k de plus. Absent : [1, 0]. Meme regle que le moteur Python v10.
+  if (!perimetre && copies) {
+    const aPart = (selectedIds ?? []).filter(id => {
+      const c = copies[SOURCES_ALIAS?.[id] ?? id];
+      return Array.isArray(c) && !(c[0] === 1 && c[1] === 0);
+    });
+    if (aPart.length) {
+      const acc = { totals: {}, variable: {}, racines: {}, etapes: {}, choix: {}, satisfaits: new Set() };
+      const fusionner = (part, n) => {
+        for (const [cid, v] of Object.entries(part?.totals ?? {})) {
+          if (typeof v === "number") acc.totals[cid] = (acc.totals[cid] ?? 0) + v * n;
+        }
+        for (const [cid, v] of Object.entries(part?.racines ?? {})) acc.racines[cid] = (acc.racines[cid] ?? 0) + v * n;
+        for (const [cid, v] of Object.entries(part?.etapes ?? {})) acc.etapes[cid] = (acc.etapes[cid] ?? 0) + v * n;
+        Object.assign(acc.choix, part?.choix ?? {});
+        for (const x of (part?.satisfaits ?? [])) acc.satisfaits.add(x);
+        for (const v of (Array.isArray(part?.variable) ? part.variable : Object.keys(part?.variable ?? {}).map(compId => ({ compId })))) acc.variable[v.compId] = v;
+      };
+      const reste = (selectedIds ?? []).filter(id => !aPart.includes(id));
+      if (reste.length) fusionner(computeGrandTotal(reste, collectionsByLeg, piecesRestantes, undefined, undefined, opts), 1);
+      for (const id of aPart) {
+        const [premier, supp] = copies[SOURCES_ALIAS?.[id] ?? id];
+        if (premier) fusionner(computeGrandTotal([id], collectionsByLeg, piecesRestantes, undefined, undefined, opts), 1);
+        if (supp) fusionner(computeGrandTotal([id], {}, piecesRestantes, undefined, undefined,
+          { ...opts, sansEtapes: true, sansStocks: opts.sansStocks || !!premier }), supp);
+      }
+      return { totals: acc.totals, variable: Object.values(acc.variable), racines: acc.racines,
+               etapes: acc.etapes, choix: acc.choix, satisfaits: [...acc.satisfaits] };
+    }
+  }
   // Une cible COMPOSEE ne possede aucun composant en propre : elle vaut N
   // exemplaires d'autres cibles. « upgrades » etait dans ce cas et pesait ZERO
   // dans le grand total -- aucune cle qty ne le visait, et les cinq monnaies
@@ -107367,10 +107492,10 @@ function computeGrandTotal(selectedIds, collectionsByLeg, piecesRestantes, perim
       for (const s of (part?.satisfaits ?? [])) satisfaitsC.add(s);
       for (const cid of Object.keys(part?.variable ?? {})) variable[cid] = true;
     };
-    if (plats.length) fusion(computeGrandTotal(plats, collectionsByLeg, piecesRestantes), 1);
+    if (plats.length) fusion(computeGrandTotal(plats, collectionsByLeg, piecesRestantes, undefined, undefined, opts), 1);
     for (const compo of composes) {
       for (const [sous, n] of Object.entries(compo)) {
-        fusion(computeGrandTotal([sous], collectionsByLeg, piecesRestantes), n);
+        fusion(computeGrandTotal([sous], collectionsByLeg, piecesRestantes, undefined, undefined, opts), n);
       }
     }
     return { totals, variable, racines, etapes, choix, satisfaits: [...satisfaitsC] };
@@ -107439,14 +107564,22 @@ function computeGrandTotal(selectedIds, collectionsByLeg, piecesRestantes, perim
     const qty = comp.qty ?? {};
     for (const legId of selectedIds) {
       const estArmure = ARMOR_IDS.includes(legId);
-      const nP = estArmure ? (piecesRestantes?.[legId] ?? ARMOR_PIECE_COUNT) : ARMOR_PIECE_COUNT;
+      // v309 : les pieces peuvent etre DONNEES une a une, [[poids,
+      // emplacement], ...] -- ce que l'onglet Pieces coche. Chaque piece compte
+      // alors son cout exact, sans prorata ni poids par defaut. Un nombre garde
+      // l'ancienne lecture (total de reference : un set complet, leger).
+      const brutP = estArmure ? piecesRestantes?.[legId] : undefined;
+      const listeP = Array.isArray(brutP) ? brutP : null;
+      const nP = listeP ? listeP.length : (estArmure ? (brutP ?? ARMOR_PIECE_COUNT) : ARMOR_PIECE_COUNT);
       const prorata = (v) => (nP === ARMOR_PIECE_COUNT ? v : v * nP / ARMOR_PIECE_COUNT);
       // v307 : une legendaire suivie par poids hors set (`pieces` sans etre
       // un set) : l'arete simple decrit UNE piece achetee, comptee autant de
       // fois qu'il reste de pieces payantes (defaut 1, total du wiki). Meme
       // regle que le moteur Python v9.
       const parPoids = !estArmure && Number.isInteger(SOURCES_DB?.legendaries?.[legId]?.pieces);
-      const nSimple = parPoids ? (piecesRestantes?.[legId] ?? 1) : 1;
+      const brutS = parPoids ? (piecesRestantes?.[legId] ?? 1) : 1;
+      // Set avec pieces donnees et rien de coche : rien du set, precurseur compris.
+      const nSimple = Array.isArray(brutS) ? brutS.length : (listeP && listeP.length === 0 ? 0 : brutS);
       // Armes normales
       if (qty[legId] !== undefined) {
         const val = qty[legId];
@@ -107472,7 +107605,12 @@ function computeGrandTotal(selectedIds, collectionsByLeg, piecesRestantes, perim
           totals[compId] = (totals[compId] ?? 0) + val * nP;
         }
       }
-      if (ARMOR_IDS.includes(legId)) {
+      if (ARMOR_IDS.includes(legId) && listeP) {
+        for (const [poids, slot] of listeP) {
+          const val = qty[`${legId}__piece_${poids}_${slot}`];
+          if (typeof val === "number") totals[compId] = (totals[compId] ?? 0) + val;
+        }
+      } else if (ARMOR_IDS.includes(legId)) {
         const bySlot = readArmorWeightBySlot(legId);
         for (const slot of ARMOR_SLOTS) {
           const poids = bySlot[slot];
@@ -107530,8 +107668,20 @@ function computeGrandTotal(selectedIds, collectionsByLeg, piecesRestantes, perim
   // reputee non faite — compter trop vaut mieux que promettre un total trop bas.
   for (const legId of (selectedIds ?? [])) {
     const cible = SOURCES_ALIAS?.[legId] ?? legId;
-    for (const { item, cle, faite } of etapesCollections(cible, colls)) {
-      if (!item?.cost || faite || !dansPerimetre(cle)) continue;
+    // v309 : pieces DONNEES une a une -> seules les collections utiles a la
+    // selection coutent (emplacement occupe, ou au moins une piece cochee).
+    // Meme regle que le moteur Python v10.
+    const listeC = (!perimetre && Array.isArray(piecesRestantes?.[cible])) ? piecesRestantes[cible] : null;
+    const occupes = new Set((listeC ?? []).map(([, sl]) => SLOT_MOTEUR[sl] ?? sl));
+    const colsDef = SOURCES_DB?.legendaries?.[cible]?.collections ?? {};
+    const utile = (cle) => {
+      if (!listeC) return true;
+      const col = colsDef[cle];
+      if (!col) return listeC.length > 0;
+      return col.slot ? occupes.has(SLOT_MOTEUR[col.slot] ?? col.slot) : listeC.length > 0;
+    };
+    for (const { item, cle, faite } of (opts.sansEtapes ? [] : etapesCollections(cible, colls))) {
+      if (!item?.cost || faite || !dansPerimetre(cle) || !utile(cle)) continue;
       for (const [cid, n] of Object.entries(item.cost)) {
         if (typeof n === "number" && !satisfaits.has(cid)) {
           totals[cid] = (totals[cid] ?? 0) + n;
@@ -107579,7 +107729,7 @@ function computeGrandTotal(selectedIds, collectionsByLeg, piecesRestantes, perim
         if (!n) continue;
         const opt = altPick(gid, t);
         if (!opt || !cc[opt] || satisfaits.has(opt)) continue; // VOIE_LIBRE : rien
-        if (cc[opt].kind === "purchase") n = Math.max(0, n - stockPersiste(t));
+        if (cc[opt].kind === "purchase" && !opts.sansStocks) n = Math.max(0, n - stockPersiste(t));
         if (n) add[opt] = (add[opt] ?? 0) + (g.qty ?? 0) * n;
       }
     }
@@ -107707,7 +107857,7 @@ function TrophyMatrix({ stocks = {}, selectedIds = {}, onTargets, collections, a
   const matrix = DB.trophy_matrix;
   const ids = Object.keys(selectedIds).filter(k => selectedIds[k]);
   const totals = ids.length
-    ? (computeGrandTotal(ids, collections, piecesRestantesArmures(armory)).totals ?? {}) : {};
+    ? (computeGrandTotal(ids, collections, piecesRestantesArmures(armory), undefined, copiesRestantes(armory)).totals ?? {}) : {};
 
   if (!matrix?.lines?.length) return null;
   // Paliers exposes par la base ; le palier courant retombe sur le premier tant
@@ -108024,7 +108174,7 @@ function CadencesTab({ stocks = {}, acctGates = null, collections, armory }) {
 
   const selectedIds = Object.keys(selected).filter(k => selected[k] && QTY_LEG_IDS.has(k));
   const totals = selectedIds.length
-    ? (computeGrandTotal(selectedIds, collections, piecesRestantesArmures(armory)).totals ?? {}) : {};
+    ? (computeGrandTotal(selectedIds, collections, piecesRestantesArmures(armory), undefined, copiesRestantes(armory)).totals ?? {}) : {};
 
   // Une case cochée est valable pour sa période : la clé porte l'identifiant
   // de période, donc une case d'hier n'est plus lue aujourd'hui.
@@ -108353,68 +108503,33 @@ function CadencesTab({ stocks = {}, acctGates = null, collections, armory }) {
   );
 }
 
-// Choix du poids (leger/moyen/lourd) PAR EMPLACEMENT pour un set d'armure
-// legendaire dont le cout brut ascended varie par poids (Ardent Glorious,
-// Triumphant Hero). Six emplacements independants — Antoine peut viser un set
-// mixte (ex. gants+jambieres+bottes lourds pour un guerrier, casque+epaules+
-// torse legers pour un autre personnage) plutot qu'un seul poids fige pour
-// tout le set. Meme lecture/ecriture localStorage independante que les autres
-// onglets (voir AltGroupsPicker) : lu ici, consomme par computeGrandTotal via
-// readArmorWeightCounts.
-function ArmorWeightPicker({ armorId }) {
-  if (!ARMOR_IDS.includes(armorId)) return null;
-  const C = "#e2c97e", D = "rgba(226,201,126,";
-  const [weights, setWeights] = useState(() => {
-    try { return JSON.parse(localStorage.getItem(ARMOR_WEIGHT_KEY) ?? "null") ?? {}; }
-    catch (_) { return {}; }
-  });
-  useEffect(() => {
-    try { localStorage.setItem(ARMOR_WEIGHT_KEY, JSON.stringify(weights)); } catch (_) {}
-  }, [weights]);
-
-  const bySlot = weights[armorId] ?? {};
-  const choisir = (slot, poids) => setWeights(st => ({
-    ...st, [armorId]: { ...(st[armorId] ?? {}), [slot]: poids }
-  }));
-
+// v309 : nombre d'exemplaires VOULUS d'un legendaire non unique
+// (armory_max_count > 1). Possede = comptes de l'armurerie ; voulu = 1 par
+// defaut, borne au maximum de l'armurerie. Le moteur compte le reste :
+// premier exemplaire complet, les suivants sans les collections.
+function QteExemplaires({ legId, rawSet, couleur = "#e2c97e", compact = false }) {
+  useAltVersion();
+  const max = maxExemplaires(legId);
+  if (max <= 1) return null;
+  const voulu = copiesVoulues(legId);
+  const pos = exemplairesPossedes(legId, rawSet);
+  const btn = { padding: "0 6px", fontSize: fs(11), lineHeight: "16px", background: "rgba(0,0,0,0.3)", color: couleur,
+                border: "1px solid rgba(226,201,126,0.25)", borderRadius: 4, cursor: "pointer" };
+  const stop = (e) => e.stopPropagation();
   return (
-    <div style={{ margin: "0 14px 8px", padding: "7px 10px", borderRadius: 5,
-      border: `1px solid ${D}0.15)`, background: "rgba(255,255,255,0.02)" }}>
-      <div style={{ fontSize: fs(10), color: C, fontFamily: "'Cinzel', serif",
-        letterSpacing: "0.06em", marginBottom: 5 }}>
-        {L({ fr: "Poids par emplacement", en: "Weight per slot" })}
-      </div>
-      {ARMOR_SLOTS.map(slot => {
-        const pick = bySlot[slot] ?? "light";
-        return (
-          <div key={slot} style={{ display: "flex", gap: 5, flexWrap: "wrap",
-            alignItems: "center", marginBottom: 4 }}>
-            <span style={{ fontSize: fs(10), color: D + "0.5)", minWidth: 88,
-              fontFamily: "'Crimson Text', serif" }}>{L(ARMOR_SLOT_LABEL[slot])}</span>
-            {["light", "medium", "heavy"].map(poids => (
-              <button key={poids} onClick={() => choisir(slot, poids)} style={{
-                padding: "3px 9px", borderRadius: 3, fontSize: fs(10), cursor: "pointer",
-                fontFamily: "'Crimson Text', serif",
-                border: `1px solid ${pick === poids ? C : D + "0.15)"}`,
-                background: pick === poids ? C + "22" : "rgba(255,255,255,0.02)",
-                color: pick === poids ? C : D + "0.5)", transition: "all 0.15s"
-              }}>
-                {L(ARMOR_WEIGHT_LABEL[poids])}
-              </button>
-            ))}
-          </div>
-        );
-      })}
-      <div style={{ fontSize: fs(10), color: D + "0.45)", marginTop: 5,
-        fontFamily: "'Crimson Text', serif", fontStyle: "italic" }}>
-        {L({
-          fr: "Le coût brut ascended (Ascended Shard of Glory, marque Grandmaster) varie par poids ; les 3 Gifts et le reste des matériaux restent identiques quel que soit le choix.",
-          en: "The raw ascended cost (Ascended Shard of Glory, Grandmaster mark) varies by weight; the 3 Gifts and the rest of the materials stay the same regardless of choice.",
-        })}
-      </div>
+    <div onClick={stop} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 5, marginTop: compact ? 4 : 0, fontSize: fs(compact ? 9.5 : 11), color: "rgba(226,201,126,0.65)" }}>
+      {!compact && <span>{NX({ fr: "Exemplaires voulus", en: "Copies wanted" })}</span>}
+      <button style={btn} disabled={voulu <= 1} onClick={(e) => { stop(e); ecrireCopies(legId, voulu - 1); }}>−</button>
+      <span style={{ fontWeight: 700, color: couleur }}>{voulu}</span>
+      <button style={btn} disabled={voulu >= max} onClick={(e) => { stop(e); ecrireCopies(legId, voulu + 1); }}>+</button>
+      <span>{NX({ fr: `· possédé ${pos} · max ${max}`, en: `· owned ${pos} · max ${max}` })}</span>
     </div>
   );
 }
+
+// v309 : ArmorWeightPicker supprime. Le poids de chaque piece vient de la
+// piece cochee dans l'onglet Pieces (piecesSuivies) ; un selecteur a part
+// faisait un second chemin vers le meme choix.
 
 // Choix un-parmi-N (Maguuma ou Desert, une gemme parmi six, une monnaie de
 // tribut parmi six...) : composant autonome, reutilise a la fois dans l'onglet
@@ -108599,7 +108714,7 @@ function GrandTotalTab({ ownedIds = new Set(), manualOwnedIds = new Set(), onTog
   // selection (plus haut), etapes de collection deja faites deduites (toutes
   // les collections, plus le seul instantane d'Aurora), pieces d'armure deja
   // fabriquees retirees. Un seul calcul, aucun comptage a cote.
-  const { totals, variable } = computeGrandTotal(selectedIds, collections, piecesRestantesArmures(armory));
+  const { totals, variable } = computeGrandTotal(selectedIds, collections, piecesRestantesArmures(armory), undefined, copiesRestantes(armory));
 
   // ── Trier par missing desc, filtrer selon farm ───────────────
   const rows = Object.entries(totals)
@@ -108793,10 +108908,6 @@ function GrandTotalTab({ ownedIds = new Set(), manualOwnedIds = new Set(), onTog
             </div>
           </div>
 
-          {/* Poids par emplacement : un picker par set d'armure coche. */}
-          {ARMOR_IDS.filter(a => selectedIds.includes(a)).map(a => (
-            <ArmorWeightPicker key={a} armorId={a} />
-          ))}
           {/* Choix un-parmi-N : composant partage, voir AltGroupsPicker. */}
           <AltGroupsPicker selectedIds={selectedIds} totals={totals} />
 
@@ -109204,7 +109315,7 @@ function GW2LegendaryTracker() {
     const cacheKey = `gw2_${selectedLeg}_items_${lang}_v1`;
     try {
       const cached = JSON.parse(localStorage.getItem(cacheKey) ?? "null");
-      if (cached && Object.keys(cached).length > 0 && (!ids || Object.keys(cached).length === ids.length)) { setObsItems(cached); return; }
+      if (cached && Object.keys(cached).length > 0 && (!ids || Object.keys(cached).length === ids.length)) { memoriserPieces(cached); setObsItems(cached); return; }
     } catch (_) {}
     const SLOT_MAP = { Helm: "head", Shoulders: "shoulders", Coat: "chest", Gloves: "gloves", Leggings: "legs", Boots: "boots" };
     const toEntry = (it) => {
@@ -109244,6 +109355,7 @@ function GW2LegendaryTracker() {
           }
         } else { return; }
         if (Object.keys(map).length === 0) return;
+        memoriserPieces(map); // v309 : id -> [poids, emplacement] pour le moteur
         setObsItems(map);
         try { localStorage.setItem(cacheKey, JSON.stringify(map)); } catch (_) {}
       } catch (_) {}
@@ -109875,7 +109987,7 @@ function GW2LegendaryTracker() {
   });
   // v307 : « obtenu » d'une legendaire suivie par piece depend de son
   // objectif ; changer l'objectif refait la projection de l'armurerie.
-  useEffect(() => { setGtOwnedIds(projeteArmurerie(armoryRaw)); }, [obsTarget]);
+  useEffect(() => { setGtOwnedIds(projeteArmurerie(armoryRaw)); }, [obsTarget, altVersion]);
   const [gtManualOwnedIds, setGtManualOwnedIds] = useState(() => {
     try { return new Set(JSON.parse(localStorage.getItem("gw2_gt_manual_owned") ?? "[]")); } catch { return new Set(); }
   });
@@ -110404,6 +110516,12 @@ function GW2LegendaryTracker() {
     }
     // v307 : projection commune (pieces d'un set, poids d'Eikasia).
     const rawSet = new Set((Array.isArray(data) ? data : []).map(it => Number(it.id)));
+    // v309 : nombre d'exemplaires par id (armes, anneaux non uniques...).
+    try {
+      const counts = {};
+      for (const it of (Array.isArray(data) ? data : [])) counts[String(it.id)] = Number(it.count ?? 1);
+      localStorage.setItem(ARMORY_COUNTS_KEY, JSON.stringify(counts));
+    } catch (_) {}
     setGtOwnedIds(projeteArmurerie(rawSet));
     setArmoryRaw(rawSet);
     try { localStorage.setItem("gw2_armory_raw_v1", JSON.stringify([...rawSet])); } catch (_) {}
@@ -110593,7 +110711,7 @@ function GW2LegendaryTracker() {
   // pour Eikasia) au lieu d'un 6 ecrit ici.
   const obsSuivi = isArmorSet
     ? piecesSuivies(SOURCES_ALIAS?.[selectedLeg] ?? selectedLeg, armoryRaw, [...obsTarget])
-    : { restantes: 0, payantes: 0 };
+    : { restantes: 0, payantes: 0, liste: [], obtenue: false };
   const obsRemainingCount = obsSuivi.restantes;
   // Pieces que le moteur doit COMPTER : les payantes (Eikasia : le premier
   // poids vient du meta-succes). Pour un set, identiques aux restantes.
@@ -110609,25 +110727,16 @@ function GW2LegendaryTracker() {
   // chaque au lieu de 1 Might et 0 Magic.
   // La table emplacement → type vit dans les collections Arcanum des sources
   // (v250), liée aux identifiants de succès. On la lit plutôt que de la redire.
+  // v309 : lu dans les pieces COCHEES (emplacement de chacune), plus de
+  // prorata ni d'objectif par defaut. Les sources portent desormais les gifts
+  // par piece (obsidian__piece_{poids}_{emplacement}) : ce detail repete le
+  // total du moteur, il ne le remplace pas.
   const obsGiftSplit = (() => {
     const arc = arcanumParSlot();
-    const ids = LEGENDARIES.obsidian?.armoryApiIdsBySlot ?? null;
     const out = { mighty: 0, magical: 0 };
-    for (const [slot, info] of Object.entries(arc)) {
-      const g = info?.gift;
-      if (g !== "mighty" && g !== "magical") continue;
-      // Sans correspondance emplacement → id d'armurerie, on ne peut pas savoir
-      // quelle pièce est possédée : on répartit alors au prorata du restant,
-      // ce qui reste exact sur un set complet et honnête sur un set partiel.
-      if (!ids) { out[g] += 1; continue; }
-      const apiId = ids[slot];
-      const vise = !obsHasTarget || obsTarget.has(apiId);
-      if (vise && !obsOwnedSet.has(apiId)) out[g] += 1;
-    }
-    if (!ids) {
-      const ratio = obsRemainingCount / 6;
-      return { mighty: Math.ceil(out.mighty * ratio), magical: Math.ceil(out.magical * ratio),
-               exact: false };
+    for (const [, sl] of (obsSuivi.liste ?? [])) {
+      const info = Object.values(arc).find(a => (SLOT_MOTEUR[a?.slot] ?? a?.slot) === sl);
+      if (info?.gift === "mighty" || info?.gift === "magical") out[info.gift] += 1;
     }
     return { ...out, exact: true };
   })();
@@ -110680,9 +110789,15 @@ function GW2LegendaryTracker() {
     return out.sort((a, b) => String(L(a[1])).localeCompare(String(L(b[1]))));
   }, [wpnGen, lang]);
   const wpnLegIds = React.useMemo(
-    () => [...new Set(wpnTargetGen.filter(id => !wpnOwnedSet.has(id))
-      .map(id => LEG_BY_API.get(id)).filter(Boolean))],
-    [wpnTargetGen.join(","), wpnOwnedSet.size, LEG_BY_API]);
+    // v309 : une arme possedee reste a faire si on en veut plus d'exemplaires.
+    () => {
+      const cp = copiesRestantes(armoryRaw);
+      const avecReste = (id) => (cp[LEG_BY_API.get(id)] ?? [0, 0]).some(x => x > 0);
+      return [...new Set([...wpnTargetGen.filter(id => !wpnOwnedSet.has(id) || avecReste(id)),
+                          ...[...wpnOwnedSet].filter(avecReste)]
+        .map(id => LEG_BY_API.get(id)).filter(Boolean))];
+    },
+    [wpnTargetGen.join(","), wpnOwnedSet.size, LEG_BY_API, altVersion, armoryRaw]);
   // Choix par defaut : la premiere arme ciblee et non possedee, sinon la
   // premiere de la generation. Un choix hors generation retombe ici aussi.
   useEffect(() => {
@@ -110723,10 +110838,10 @@ function GW2LegendaryTracker() {
     if (!cible || !(SOURCES_DB?.legendaries ?? {})[cible]) return null;
     // Set d'armure : le moteur compte les pieces RESTANTES (v258), meme
     // regle que le compteur affiche au-dessus de la grille.
-    const pieces = isArmorSet ? { [cible]: obsPiecesMoteur } : undefined;
-    try { return computeGrandTotal([cible], toutesCollections, pieces) ?? null; }
+    const pieces = isArmorSet ? { [cible]: obsSuivi.liste } : undefined;
+    try { return computeGrandTotal([cible], toutesCollections, pieces, undefined, copiesRestantes(armoryRaw)) ?? null; }
     catch (_) { return null; }
-  }, [selectedLeg, toutesCollections, obsPiecesMoteur, altVersion, gtStocks]);
+  }, [selectedLeg, toutesCollections, JSON.stringify(obsSuivi.liste), altVersion, gtStocks, armoryRaw]);
   const legTotals = legCalc?.totals ?? null;
   // v298 : membres d'un pack, chacun calcule seul puis multiplie par le nombre
   // voulu -- les racines de l'arbre, comme le fait la fusion du moteur.
@@ -110750,7 +110865,7 @@ function GW2LegendaryTracker() {
   const wpnCurrencies = React.useMemo(() => {
     if (!isWeapons || wpnLegIds.length === 0) return [];
     let calc = null;
-    try { calc = computeGrandTotal(wpnLegIds, toutesCollections); }
+    try { calc = computeGrandTotal(wpnLegIds, toutesCollections, undefined, undefined, copiesRestantes(armoryRaw)); }
     catch (_) { return []; }
     const totals = calc?.totals ?? {};
     return (leg?.currencyCatalog ?? [])
@@ -111337,6 +111452,11 @@ function GW2LegendaryTracker() {
           </button>
         ))}
       </div>
+      {!isGrandTotal && !isWeapons && maxExemplaires(selectedLeg) > 1 && (
+        <div style={{ margin: "10px 14px 0" }}>
+          <QteExemplaires legId={SOURCES_ALIAS?.[selectedLeg] ?? selectedLeg} rawSet={armoryRaw} couleur={legColor} />
+        </div>
+      )}
       {legObtenu && (
         <div style={{ margin: "10px 14px 0", padding: "10px 13px", background: "rgba(74,222,128,0.06)", border: "1px solid rgba(74,222,128,0.35)", borderRadius: 8, fontFamily: "'Crimson Text', serif" }}>
           <div style={{ fontFamily: "'Cinzel', serif", fontSize: fs(12), fontWeight: 700, color: "#4ade80", letterSpacing: "0.04em" }}>
@@ -112432,17 +112552,14 @@ function GW2LegendaryTracker() {
         }
         const goalLabel = obsHasTarget
           ? t("obs_goal", { n: obsTarget.size, o: obsTargetOwned, r: obsRemainingCount })
-          : (obsParPoids
-            ? NX({ fr: `Aucun poids sélectionné — objectif : ${obsPiecesTotal} poids (${obsRemainingCount} restant(s), ${obsPiecesMoteur} à acheter).`,
-                   en: `No weight selected — goal: ${obsPiecesTotal} weight(s) (${obsRemainingCount} remaining, ${obsPiecesMoteur} to buy).` })
-            : t("obs_goal_default", { r: obsRemainingCount }));
+          : t("obs_goal_default");
         return (
           <div>
             <div className="section-label">{t("tab_pieces", { n: obsOwnedSet.size, t: obsIds.length })}</div>
             <div style={{ margin: "6px 14px", padding: "10px 13px", background: "rgba(129,140,248,0.05)", border: "1px solid rgba(129,140,248,0.18)", borderRadius: "8px", fontFamily: "'Crimson Text', serif", fontSize: fs(12), color: "rgba(226,201,126,0.6)" }}>
               {obsParPoids
-                ? NX({ fr: "Touche un poids pour l'ajouter/retirer de ton objectif. ✓ = possédé (armurerie). Objectif par défaut : 1 poids ; touche les autres pour les ajouter. Le premier poids vient du méta-succès ; chaque poids suivant s'achète au Mist Stranger (coût compté par le moteur).",
-                       en: "Tap a weight to add/remove it from your goal. ✓ = owned (armory). Default goal: 1 weight; tap the others to add them. The first weight comes from the meta-achievement; each further weight is bought from the Mist Stranger (cost counted by the engine)." })
+                ? NX({ fr: "Touche un poids pour l'ajouter/retirer de ton objectif. ✓ = possédé (armurerie). Rien n'est compté sans sélection. Le premier poids vient du méta-succès ; chaque poids suivant s'achète au Mist Stranger (coût compté par le moteur).",
+                       en: "Tap a weight to add/remove it from your goal. ✓ = owned (armory). Nothing is counted without a selection. The first weight comes from the meta-achievement; each further weight is bought from the Mist Stranger (cost counted by the engine)." })
                 : t("obs_target_hint")}
             </div>
             <div style={{ margin: "6px 14px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
@@ -112584,7 +112701,7 @@ function GW2LegendaryTracker() {
           })()}
           {/* Sur l'onglet Armes, ces blocs decrivent la gen3 quelle que soit
               l'arme choisie : ils restent dans l'onglet Armes. */}
-          {!isWeapons && <RequirementsBlocks requirements={leg?.requirements} apiAch={apiAch} currencies={currencies} leg={leg} collections={toutesCollections} piecesRestantes={isArmorSet ? { [SOURCES_ALIAS?.[selectedLeg] ?? selectedLeg]: obsPiecesMoteur } : undefined} />}
+          {!isWeapons && <RequirementsBlocks requirements={leg?.requirements} apiAch={apiAch} currencies={currencies} leg={leg} collections={toutesCollections} piecesRestantes={isArmorSet ? { [SOURCES_ALIAS?.[selectedLeg] ?? selectedLeg]: obsSuivi.liste } : undefined} />}
           <div className="section-label">Collections</div>
           <div style={{ margin: "2px 14px 6px", fontSize: fs(10), fontStyle: "italic", fontFamily: "'Crimson Text', serif", color: "rgba(226,201,126,0.35)" }}>{t("bits_tap_hint")}</div>
           {(() => {
@@ -112992,6 +113109,9 @@ function GW2LegendaryTracker() {
                       <div style={{ fontSize: fs(9), color: "rgba(226,201,126,0.35)", fontFamily: "'Crimson Text', serif", marginTop: "2px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                         {cell.name}
                       </div>
+                      {(owned || targeted) && LEG_BY_API.get(id) && (
+                        <QteExemplaires legId={LEG_BY_API.get(id)} rawSet={armoryRaw} couleur={legColor} compact />
+                      )}
                     </div>
                   );
         };
@@ -113106,7 +113226,7 @@ function GW2LegendaryTracker() {
               )}
             </div>
           ))}
-          {collList.length === 0 && <RequirementsBlocks requirements={leg?.requirements} apiAch={apiAch} currencies={currencies} leg={leg} collections={toutesCollections} piecesRestantes={isArmorSet ? { [SOURCES_ALIAS?.[selectedLeg] ?? selectedLeg]: obsPiecesMoteur } : undefined} />}
+          {collList.length === 0 && <RequirementsBlocks requirements={leg?.requirements} apiAch={apiAch} currencies={currencies} leg={leg} collections={toutesCollections} piecesRestantes={isArmorSet ? { [SOURCES_ALIAS?.[selectedLeg] ?? selectedLeg]: obsSuivi.liste } : undefined} />}
           <div className="section-label">{t("sec_currency", { name: leg?.name })}</div>
           {(leg?.currencyNoteKeys ?? []).map(k => (
             <div key={k} style={{ margin: "6px 14px", padding: "8px 12px", background: "rgba(226,201,126,0.03)", border: "1px solid rgba(226,201,126,0.08)", borderRadius: "8px", fontFamily: "'Crimson Text', serif", fontSize: fs(12), color: "rgba(226,201,126,0.55)" }}>
@@ -113297,9 +113417,6 @@ function GW2LegendaryTracker() {
             {/* Choix un-parmi-N propres a CE legendaire (ex : monnaie de tribut,
                 gemme, Maguuma/Desert) — meme composant que l'onglet Grand Total,
                 cible unique. */}
-            {/* Poids par emplacement (Ardent Glorious / Triumphant Hero) :
-                composant autonome, cible unique. */}
-            <ArmorWeightPicker armorId={selectedLeg} />
             <AltGroupsPicker selectedIds={[selectedLeg]} totals={totalsLeg} />
             {mats.length > 0 && (
               <>

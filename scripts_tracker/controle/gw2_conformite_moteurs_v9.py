@@ -110,8 +110,18 @@ def main() -> int:
     # payants, pour comparer hors du cas neutre (1).
     entame = {"perfected_envoy": 2, "obsidian": 2, "triumphant_hero": 5,
               "ardent_glorious": 0, "eikasia": 2}
+    # v9 : pieces COCHEES une a une (moteur v10 / JSX v309) -- poids et
+    # emplacement de chacune, collections filtrees par emplacement ; un set
+    # sans rien de coche ne coute rien.
+    cochees = {"obsidian": [["heavy", "helm"], ["medium", "gloves"]],
+               "triumphant_hero": [["light", "helm"], ["heavy", "boots"]],
+               "ardent_glorious": [["medium", "chest"]],
+               "perfected_envoy": [],
+               "eikasia": [["heavy", "gloves"]]}
     jeux = [(nom, faites, None) for nom, faites in situations(m)]
     jeux += [(nom + " / sets entames", faites, entame)
+             for nom, faites in situations(m)]
+    jeux += [(nom + " / pieces cochees", faites, cochees)
              for nom, faites in situations(m)]
     for nom, faites, pieces in jeux:
         n, e = une_passe(m, sources, faites, pieces)
@@ -135,6 +145,18 @@ def main() -> int:
         print(f"  {nom} / stocks partiels : {n} totaux compares, {len(e)} ecart(s)")
         total_compares += n
         total_ecarts += [(nom + " / stocks",) + x for x in e]
+    # v9 : EXEMPLAIRES (moteur v10 / JSX v309). Chaque legendaire non unique
+    # (armory_max_count > 1) demande tour a tour [1, 1] et [0, 2], avec les
+    # stocks partiels : le second exemplaire ne refait ni collection ni
+    # deduction de stock deja faite.
+    multi = [l.id for l in m.legendaires.values()
+             if isinstance(l.brut.get("armory_max_count"), int) and l.brut["armory_max_count"] > 1]
+    copies = {lid: ([1, 1] if i % 2 == 0 else [0, 2]) for i, lid in enumerate(multi)}
+    for nom, faites in situations(m):
+        n, e = une_passe(m, sources, faites, None, None, stocks, copies)
+        print(f"  {nom} / exemplaires ({len(multi)}) : {n} totaux compares, {len(e)} ecart(s)")
+        total_compares += n
+        total_ecarts += [(nom + " / exemplaires",) + x for x in e]
     # v5 : chaque collection seule (`perimetre`), sur les trois situations.
     perims = [(l.id, [cle]) for l in m.legendaires.values()
               for cle in (l.brut.get("collections") or {})]
@@ -156,7 +178,7 @@ def main() -> int:
     return 1
 
 
-def une_passe(m, sources, faites, pieces=None, perimetres=None, stocks=None) -> tuple:
+def une_passe(m, sources, faites, pieces=None, perimetres=None, stocks=None, copies=None) -> tuple:
     """`perimetres` (v5) : [(cible, [cle])] — chaque collection seule, moteur
     restreint a ses `cost` (`perimetre`, moteur v6 / JSX v261)."""
 
@@ -171,6 +193,8 @@ const ALT_KEY = "gw2_cad_alt_v1";
 const ALT_GROUPS = SOURCES_DB?.alt_groups ?? {};
 const SOURCES_ALIAS = { prismatic: "prismatic_champions_regalia", upgrades: "upgrades_combined" };
 const COMPOSITION_KEY = "gw2_composition_v1";
+const SLOT_MOTEUR = { head: "helm", helm: "helm", shoulders: "shoulders", chest: "chest", coat: "chest",
+                      gloves: "gloves", legs: "legs", leggings: "legs", boots: "boots" };
 %s
 %s
 %s
@@ -180,7 +204,7 @@ const COMPOSITION_KEY = "gw2_composition_v1";
 const cibles = CIBLES;
 const out = {};
 if (PERIM) { for (const [c, p] of PERIM) out[c + "|" + p.join(",")] = computeGrandTotal([c], COLLS, PIECES ?? undefined, p).totals; }
-else for (const c of cibles) out[c] = computeGrandTotal([c], COLLS, PIECES ?? undefined).totals;
+else for (const c of cibles) out[c] = computeGrandTotal([c], COLLS, PIECES ?? undefined, undefined, COPIES ?? undefined).totals;
 console.log(JSON.stringify(out));
 """ % (decouper("readArmorWeightBySlot"), decouper("lireComposition"), decouper("etapesCollections"),
        decouper("stockUnite"), decouper("stockPersiste"), decouper("computeGrandTotal"))
@@ -192,7 +216,8 @@ console.log(JSON.stringify(out));
         f"const COLLS = {json.dumps(faites)};\n"
         f"const PIECES = {json.dumps(pieces)};\n"
         f"const PERIM = {json.dumps(perimetres)};\n"
-        f"const STOCKS = {json.dumps(stocks)};\n" + harnais, encoding="utf-8")
+        f"const STOCKS = {json.dumps(stocks)};\n"
+        f"const COPIES = {json.dumps(copies)};\n" + harnais, encoding="utf-8")
     try:
         r = subprocess.run(["node", str(script)], capture_output=True, text=True)
     finally:
@@ -223,7 +248,8 @@ console.log(JSON.stringify(out));
         py = m.totaux(cible,
                       collections_faites=faites,
                       poids_par_emplacement=poids_par_emplacement,
-                      pieces_restantes=pieces, perimetre=perim, stocks=stocks)
+                      pieces_restantes=pieces, perimetre=perim, stocks=stocks,
+                      copies=None if perim else copies)
         js = dict(cote_js.get(cible + "|" + ",".join(perim) if perim else cible) or {})
         for cid in set(py) | set(js):
             a, b = py.get(cid, 0), js.get(cid, 0)
