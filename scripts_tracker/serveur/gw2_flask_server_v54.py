@@ -360,6 +360,27 @@ def add_cors_headers(response):
     return response
 
 
+# v54 : ce que load_env() a reellement trouve, pour que l'erreur « cle
+# manquante » dise OU le serveur a cherche, au lieu d'un 400 muet.
+ENV_STATUS = {"chemins": [], "trouve": None, "cle": False}
+
+
+def _cle_manquante(**extra):
+    """Reponse 400 commune quand ni l'en-tete X-API-Key ni le .env ne donnent de cle."""
+    if ENV_STATUS["trouve"]:
+        cause = f".env lu ({ENV_STATUS['trouve']}) mais GW2_API_KEY vide ou absente"
+    elif ENV_STATUS["chemins"]:
+        cause = ".env introuvable (cherche dans : " + " ; ".join(ENV_STATUS["chemins"]) + ")"
+    else:
+        cause = ".env non charge"
+    corps = {"error": f"Cle API manquante cote Flask — {cause}",
+             "hint": "Verifier le .env a la racine du depot (GW2_API_KEY=...) puis "
+                     "relancer start_server.bat depuis ce dossier ; ou envoyer la cle "
+                     "en en-tete X-API-Key."}
+    corps.update(extra)
+    return jsonify(corps), 400
+
+
 def _cle_entete():
     """v48 (BACKLOG 12 quinquies) : la cle ne voyage plus dans l'URL. Le
     parametre `key` est refuse : il finissait dans l'historique du navigateur
@@ -532,7 +553,7 @@ def debug_item(item_id):
     import time
     api_key = _cle_entete() or os.environ.get("GW2_API_KEY")
     if not api_key:
-        return jsonify({"error": "Cle manquante"}), 400
+        return _cle_manquante()
 
     found = {}
 
@@ -568,7 +589,7 @@ def debug_prismatic():
     """Debug — affiche la progression détaillée de Seasons of the Dragons."""
     api_key = _cle_entete() or os.environ.get("GW2_API_KEY")
     if not api_key:
-        return jsonify({"error": "Cle manquante"}), 400
+        return _cle_manquante()
 
     ach_data, err = gw2_get("account/achievements", api_key)
     if err:
@@ -597,7 +618,7 @@ def debug_achievements():
     api_key = _cle_entete() or os.environ.get("GW2_API_KEY")
     query = request.args.get("q", "").lower()
     if not api_key:
-        return jsonify({"error": "Cle manquante"}), 400
+        return _cle_manquante()
     if not query:
         return jsonify({"error": "Parametre q requis. Ex: /debug/achievements?q=seasons"}), 400
 
@@ -643,7 +664,7 @@ def debug_dump():
 
     api_key = _cle_entete() or os.environ.get("GW2_API_KEY")
     if not api_key:
-        return jsonify({"error": "Cle API manquante"}), 400
+        return _cle_manquante()
 
     # ── Fetch en parallèle
     def fetch(ep): return gw2_get(ep, api_key)
@@ -917,7 +938,7 @@ def debug_lw3():
     """Debug — cherche les currencies LW3 par nom dans les materials."""
     api_key = _cle_entete() or os.environ.get("GW2_API_KEY")
     if not api_key:
-        return jsonify({"error": "Cle manquante"}), 400
+        return _cle_manquante()
 
     mat_data, err = gw2_get("account/materials", api_key)
     if err:
@@ -953,7 +974,7 @@ def debug_wallet():
     """Debug — affiche le wallet avec les noms des currencies."""
     api_key = _cle_entete() or os.environ.get("GW2_API_KEY")
     if not api_key:
-        return jsonify({"error": "Cle manquante"}), 400
+        return _cle_manquante()
     
     wallet_data, err = gw2_get("account/wallet", api_key)
     if err:
@@ -977,7 +998,7 @@ def debug_materials():
     """Debug — affiche les materials bruts pour trouver les bons IDs."""
     api_key = _cle_entete() or os.environ.get("GW2_API_KEY")
     if not api_key:
-        return jsonify({"error": "Cle manquante"}), 400
+        return _cle_manquante()
     data, err = gw2_get("account/materials", api_key)
     if err:
         return jsonify({"error": err}), 500
@@ -1110,10 +1131,7 @@ def progression():
     api_key = _cle_entete() or os.environ.get("GW2_API_KEY")
 
     if not api_key:
-        return jsonify({
-            "error": "Cle API manquante",
-            "hint": "Passez la cle en parametre : /api/progression?key=VOTRE_CLE"
-        }), 400
+        return _cle_manquante()
 
     result = {}
     errors = []
@@ -1648,7 +1666,7 @@ def materials_bulk():
 
     api_key = _cle_entete() or os.environ.get("GW2_API_KEY")
     if not api_key:
-        return jsonify({"error": "Cle API manquante"}), 400
+        return _cle_manquante()
 
     # Accepter ids en GET query param ou en POST JSON body
     if request.method == "POST":
@@ -1740,7 +1758,7 @@ def aurora_achievements():
     """
     api_key = _cle_entete() or os.environ.get("GW2_API_KEY")
     if not api_key:
-        return jsonify({"error": "Cle API manquante"}), 400
+        return _cle_manquante()
 
     ach_raw, err = gw2_get("account/achievements", api_key)
     if err:
@@ -1768,7 +1786,7 @@ def vision_achievements():
     """
     api_key = _cle_entete() or os.environ.get("GW2_API_KEY")
     if not api_key:
-        return jsonify({"error": "Cle API manquante"}), 400
+        return _cle_manquante()
 
     ach_raw, err = gw2_get("account/achievements", api_key)
     if err:
@@ -1795,7 +1813,7 @@ def obsidian_achievements():
     """
     api_key = _cle_entete() or os.environ.get("GW2_API_KEY")
     if not api_key:
-        return jsonify({"error": "Cle API manquante"}), 400
+        return _cle_manquante()
 
     ach_raw, err = gw2_get("account/achievements", api_key)
     if err:
@@ -1824,7 +1842,7 @@ def achievements_status():
     """
     api_key = _cle_entete() or os.environ.get("GW2_API_KEY")
     if not api_key:
-        return jsonify({"error": "Cle API manquante"}), 400
+        return _cle_manquante()
     ids_param = request.args.get("ids", "")
     try:
         wanted = [int(x) for x in ids_param.split(",") if x.strip()][:200]
@@ -1855,7 +1873,7 @@ def legendary_armory():
     """Proxy vers /v2/account/legendaryarmory — clé reste côté machine."""
     api_key = _cle_entete() or os.environ.get("GW2_API_KEY")
     if not api_key:
-        return jsonify({"error": "Cle API manquante"}), 400
+        return _cle_manquante()
 
     data, err = gw2_get("account/legendaryarmory", api_key)
     if err:
@@ -1918,11 +1936,17 @@ def _annonce_identite_cle():
 
 def load_env():
     """Charge automatiquement le .env depuis le dossier du .exe ou du script."""
-    base = (os.path.dirname(sys.executable)
-            if getattr(sys, 'frozen', False)
-            else os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-    env_path = os.path.join(base, ".env")
+    if getattr(sys, 'frozen', False):
+        # v54 : le .exe vit dans dist\ alors que le .env est a la racine du
+        # depot. On cherche a cote du .exe, puis un cran au-dessus.
+        exe_dir = os.path.dirname(sys.executable)
+        candidats = [exe_dir, os.path.dirname(exe_dir)]
+    else:
+        candidats = [os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))]
+    ENV_STATUS["chemins"] = [os.path.join(c, ".env") for c in candidats]
+    env_path = next((p for p in ENV_STATUS["chemins"] if os.path.exists(p)), ENV_STATUS["chemins"][0])
     if os.path.exists(env_path):
+        ENV_STATUS["trouve"] = env_path
         # setdefault etait applique DANS la boucle : la PREMIERE occurrence
         # d'une cle gagnait, et toute ligne corrigee ajoutee plus bas dans le
         # meme fichier etait ignoree en silence. On lit le fichier d'abord
@@ -1941,17 +1965,31 @@ def load_env():
                         doublons.append(k)
                     valeurs[k] = v
         for k, v in valeurs.items():
-            if os.environ.get(k) and os.environ[k] != v:
+            systeme = os.environ.get(k)
+            if systeme is not None and not systeme.strip():
+                # v54 : une variable systeme VIDE bloquait setdefault en silence
+                # (aucun avertissement, cle vide, 400 sur toutes les routes).
+                print(f"[GW2] ATTENTION : {k} existe dans l'environnement systeme mais "
+                      f"est vide — ignoree, la valeur du .env est utilisee")
+                os.environ[k] = v
+                continue
+            if systeme and systeme != v:
                 print(f"[GW2] ATTENTION : {k} existe deja dans l'environnement "
                       f"systeme — c'est CETTE valeur qui est utilisee, pas celle du .env")
             os.environ.setdefault(k, v)
         for k in dict.fromkeys(doublons):
             print(f"[GW2] ATTENTION : {k} est defini plusieurs fois dans le .env "
                   f"avec des valeurs differentes — la DERNIERE est retenue")
-        print(f"[GW2] Cle API chargee depuis {env_path}")
-        _annonce_identite_cle()
+        ENV_STATUS["cle"] = bool((os.environ.get("GW2_API_KEY") or "").strip())
+        if ENV_STATUS["cle"]:
+            print(f"[GW2] Cle API chargee depuis {env_path}")
+            _annonce_identite_cle()
+        else:
+            print(f"[GW2] ATTENTION : {env_path} lu, mais GW2_API_KEY y est vide ou absente "
+                  f"— toutes les routes /api repondront 400")
     else:
-        print(f"[GW2] Pas de .env trouve — cle API a passer via le tracker")
+        print(f"[GW2] Pas de .env trouve (cherche dans : {' ; '.join(ENV_STATUS['chemins'])}) "
+              f"— cle API a passer via le tracker")
 
 
 def resolve_server_lang(cli_lang):
