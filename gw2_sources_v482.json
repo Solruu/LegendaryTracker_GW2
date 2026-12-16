@@ -7158,11 +7158,14 @@
       "sources": [
         {
           "type": "wvw_vendor",
-          "npc": "Skirmish Supervisor (WvW maps)",
+          "npc": "Legendary Commander War Razor (WvW maps) / Legendary Retired Commander Burn Razor (Armistice Bastion)",
           "tip": {
-            "fr": "Achat pour 1 095 WvW Skirmish Claim Tickets. Requis pour chaque pièce d'armure légendaire McM.",
-            "en": "Purchase for 1,095 WvW Skirmish Claim Tickets. Required for each WvW legendary armor piece."
-          }
+            "fr": "Achat pour 1 095 WvW Skirmish Claim Tickets (Heart of Thorns requis). Ingrédient du Gift of War Prowess, un par pièce d'armure légendaire McM.",
+            "en": "Purchase for 1,095 WvW Skirmish Claim Tickets (Heart of Thorns required). Ingredient of the Gift of War Prowess, one per WvW legendary armor piece."
+          },
+          "verified": true,
+          "checked": "2026-12-16",
+          "ref": "ressources/wiki/legendary_war_insight.html, Acquisition"
         }
       ],
       "kind": "acquire",
@@ -48986,8 +48989,8 @@
         "en": "~22 weeks for a full set (7880 total tickets at 365/wk max)."
       },
       "upgrade_note": {
-        "fr": "Pas de craft MF complexe — amélioration directe de l'armure élevée Triumphant Hero's via MF avec : Legendary War Insight (1 095 tickets) + Gift of War Dedication + Gift of War Prowess + Gift of War Prosperity.",
-        "en": "No complex MF craft — direct upgrade of Triumphant Hero's ascended armor via MF with: Legendary War Insight (1,095 tickets) + Gift of War Dedication + Gift of War Prowess + Gift of War Prosperity."
+        "fr": "Pas de craft MF complexe — amélioration directe de l'armure élevée Triumphant Hero's à la Forge mystique avec : Gift of War Prosperity + Gift of War Prowess (qui contient le Legendary War Insight, 1 095 tickets) + Gift of War Dedication.",
+        "en": "No complex MF craft — direct upgrade of Triumphant Hero's ascended armor in the Mystic Forge with: Gift of War Prosperity + Gift of War Prowess (which contains the Legendary War Insight, 1,095 tickets) + Gift of War Dedication."
       },
       "per_piece_tickets": {
         "triumphant_hero_ascended": "175-350 tickets",
@@ -54838,16 +54841,16 @@
       },
       "guide": [
         {
-          "fr": "Débloquer d'abord le skin Triumphant (T1, exotique) via les reward tracks Triumphant Armor puis WvW Exclusives — condition d'achat des précurseurs.",
-          "en": "First unlock the Triumphant skin (T1, exotic) via the Triumphant Armor then WvW Exclusives reward tracks — purchase condition for the precursors."
+          "fr": "Débloquer d'abord le skin Triumphant (T1, exotique) de chaque pièce : seule source, la piste de récompenses McM Triumphant Armor (répétable, une Triumphant Armor Box par piste). Condition d'achat du précurseur de la même pièce.",
+          "en": "First unlock the Triumphant skin (T1, exotic) of each piece: the only source is the repeatable WvW Triumphant Armor reward track (one Triumphant Armor Box per track). Purchase condition for the precursor of the same piece."
         },
         {
           "fr": "Précurseurs élevés chez le Skirmish Supervisor : 175 tickets (tête/épaules/gants/bottes), 260 (jambes), 350 (torse) + 250 Memories + 2-3 po + 3-4 Grandmaster Marks par pièce. ⚠ Ne JAMAIS stat-swap un précurseur (il devient inutilisable pour le légendaire).",
           "en": "Ascended precursors from the Skirmish Supervisor: 175 tickets (head/shoulders/gloves/boots), 260 (legs), 350 (chest) + 250 Memories + 2-3 g + 3-4 Grandmaster Marks per piece. ⚠ NEVER stat-swap a precursor (it becomes unusable for the legendary)."
         },
         {
-          "fr": "Gift of War Prowess : 1 095 tickets/pièce — LE timegate. Gift of War Prosperity : Condensed Might + Magic (T6 → onglet T6) + Gift of Craftsmanship + 15 clovers.",
-          "en": "Gift of War Prowess: 1,095 tickets/piece — THE timegate. Gift of War Prosperity: Condensed Might + Magic (T6 → T6 tab) + Gift of Craftsmanship + 15 clovers."
+          "fr": "Gift of War Prowess : Legendary War Insight (1 095 tickets — LE timegate) + Eldritch Scroll + 50 Obsidian Shards + Cube of Stabilized Dark Energy. Gift of War Prosperity : Gift of Battle (piste McM) + 15 Mystic Clovers + Gift of Condensed Might + Gift of Condensed Magic.",
+          "en": "Gift of War Prowess: Legendary War Insight (1,095 tickets — THE timegate) + Eldritch Scroll + 50 Obsidian Shards + Cube of Stabilized Dark Energy. Gift of War Prosperity: Gift of Battle (WvW track) + 15 Mystic Clovers + Gift of Condensed Might + Gift of Condensed Magic."
         },
         {
           "fr": "Gift of War Dedication : monnaies McM (250 Memories, achetables chez Legendary Commander War Razor sauf memories — TP possible).",
