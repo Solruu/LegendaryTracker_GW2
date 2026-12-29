@@ -106938,7 +106938,10 @@ function ArbreComposants({ calc, stocks, NX, NXS, couleur }) {
     const ouvert = kids.length > 0 && estOuvert(cle, niv, ok);
     const tp = statut(c);
     const src = (c.sources ?? []).find(s => s?.type === c.best) ?? (c.sources ?? [])[0];
-    const n = fab(id, q);
+    // v311 : les enfants partent de ce qui reste a fabriquer (stock deduit),
+    // au prorata de la branche -- `parts` vient du meme calcul que les totaux.
+    const part = calc?.parts?.[id];
+    const n = fab(id, typeof part === "number" ? q * part : q);
     return (
       <div>
         <div onClick={() => kids.length && basculer(cle, niv, ok)}
@@ -106952,7 +106955,7 @@ function ArbreComposants({ calc, stocks, NX, NXS, couleur }) {
             {choisi && <span title={NX({ fr: "Option retenue d'un choix", en: "Chosen option" })} style={{ marginRight: 4, opacity: 0.6 }}>⇄</span>}
             {nom(id)}
             {tp && <span style={{ marginLeft: 6, fontSize: fs(8), padding: "0 4px", borderRadius: 2, color: tp === "tp" ? "#c9a227" : "rgba(226,201,126,0.45)", border: `1px solid ${tp === "tp" ? "#c9a22755" : "rgba(226,201,126,0.18)"}` }}>{tp === "tp" ? NX({ fr: "comptoir", en: "TP" }) : NX({ fr: "lié", en: "bound" })}</span>}
-            {n !== q && <span style={{ marginLeft: 6, fontSize: fs(9), opacity: 0.5 }}>{NX({ fr: `${n} fabrication(s)`, en: `${n} craft(s)` })}</span>}
+            {n !== q && <span style={{ marginLeft: 6, fontSize: fs(9), opacity: 0.5 }}>{NX({ fr: `${fmt(n)} fabrication(s)`, en: `${fmt(n)} craft(s)` })}</span>}
           </span>
           <span style={{ fontSize: fs(11), fontFamily: "'Cinzel', serif", whiteSpace: "nowrap", color: ok ? "#4ade80" : "#e2c97e" }}>
             {ok && kids.length > 0 && !ouvert && <span style={{ opacity: 0.55, marginRight: 4 }}>✓</span>}
@@ -107431,6 +107434,36 @@ function ecrireComposition(cible, membre, n) {
 function computeGrandTotal(selectedIds, collectionsByLeg, piecesRestantes, perimetre, copies, opts = {}) {
   const cc = SOURCES_DB?.craft_components ?? {};
   const dansPerimetre = (cle) => !perimetre || perimetre.includes(cle);
+  // v311 : un intermediaire DEJA POSSEDE ne se refabrique pas. Ses enfants
+  // partent de ce qui manque (besoin - stock), plus du besoin brut : avec 1
+  // Gift of Bones sur 2, les os affichaient 500/100/100/200 au lieu de
+  // 250/50/50/100 (signale par Antoine, 29/12). Le composant garde son total,
+  // seuls ses enfants baissent. Stock lu UNE fois par appel (20 passes x tous
+  // les composants). `sansStocks` (exemplaire suivant) : rien n'est deduit.
+  // Meme regle que le moteur Python v11.
+  const stocksAppel = (() => {
+    if (opts.sansStocks) return null;
+    try { return JSON.parse(localStorage.getItem("gw2_gt_stocks") ?? "null"); }
+    catch (_) { return null; }
+  })();
+  const manque = (key, besoin) => {
+    if (!stocksAppel) return besoin;
+    const v = stockUnite(stocksAppel, cc[key]?.apiId);
+    return typeof v === "number" ? Math.max(0, besoin - v) : besoin;
+  };
+  // Part de chaque intermediaire qui reste a fabriquer, une fois son stock
+  // deduit. L'arbre descend branche par branche : il applique cette part aux
+  // enfants, ce qui repartit le stock au prorata des branches au lieu de le
+  // deduire une fois dans chacune.
+  const partsDe = (tot) => {
+    const out = {};
+    for (const [k, v] of Object.entries(tot ?? {})) {
+      if (typeof v !== "number" || v <= 0 || !cc[k]) continue;
+      const r = manque(k, v);
+      if (r < v) out[k] = r / v;
+    }
+    return out;
+  };
   // v309 : EXEMPLAIRES. `copies` : {cible: [premier, supplementaires]}. Le
   // premier exemplaire coute ce que la cible coute aujourd'hui (collections
   // comprises) ; chaque exemplaire de plus ne refait QUE la fabrication -- les
@@ -107462,7 +107495,7 @@ function computeGrandTotal(selectedIds, collectionsByLeg, piecesRestantes, perim
           { ...opts, sansEtapes: true, sansStocks: opts.sansStocks || !!premier }), supp);
       }
       return { totals: acc.totals, variable: Object.values(acc.variable), racines: acc.racines,
-               etapes: acc.etapes, choix: acc.choix, satisfaits: [...acc.satisfaits] };
+               etapes: acc.etapes, choix: acc.choix, parts: partsDe(acc.totals), satisfaits: [...acc.satisfaits] };
     }
   }
   // Une cible COMPOSEE ne possede aucun composant en propre : elle vaut N
@@ -107501,7 +107534,7 @@ function computeGrandTotal(selectedIds, collectionsByLeg, piecesRestantes, perim
         fusion(computeGrandTotal([sous], collectionsByLeg, piecesRestantes, undefined, undefined, opts), n);
       }
     }
-    return { totals, variable, racines, etapes, choix, satisfaits: [...satisfaitsC] };
+    return { totals, variable, racines, etapes, choix, parts: partsDe(totals), satisfaits: [...satisfaitsC] };
   }
   // Surcouts conditionnels : meme declaration et meme regle que l'onglet du
   // legendaire. Sans cet appel, le grand total affichait un nombre fige qui
@@ -107719,7 +107752,7 @@ function computeGrandTotal(selectedIds, collectionsByLeg, piecesRestantes, perim
       for (const [key, val] of Object.entries(comp?.qty ?? {})) {
         if (typeof val !== "number" || !cc[key]) continue;
         const parent = totals[key] ?? 0;
-        if (parent > 0) add[compId] = (add[compId] ?? 0) + val * fabrications(key, parent);
+        if (parent > 0) add[compId] = (add[compId] ?? 0) + val * fabrications(key, manque(key, parent));
       }
     }
     // Cibles COMPOSANTS d'un choix : la presence vaut le total deja calcule.
@@ -107732,7 +107765,9 @@ function computeGrandTotal(selectedIds, collectionsByLeg, piecesRestantes, perim
         if (!n) continue;
         const opt = altPick(gid, t);
         if (!opt || !cc[opt] || satisfaits.has(opt)) continue; // VOIE_LIBRE : rien
-        if (cc[opt].kind === "purchase" && !opts.sansStocks) n = Math.max(0, n - stockPersiste(t));
+        // v311 : toute option paie ce qui manque, achat ou non (v300 ne le
+        // faisait que pour un achat) -- meme regle que les aretes ci-dessus.
+        n = manque(t, n);
         if (n) add[opt] = (add[opt] ?? 0) + (g.qty ?? 0) * n;
       }
     }
@@ -107767,7 +107802,7 @@ function computeGrandTotal(selectedIds, collectionsByLeg, piecesRestantes, perim
     }
   }
 
-  return { totals, variable, racines, etapes, choix, satisfaits: [...satisfaits] };
+  return { totals, variable, racines, etapes, choix, parts: partsDe(totals), satisfaits: [...satisfaits] };
 }
 
 // ── Composant principal Grand Total ──────────────────────────

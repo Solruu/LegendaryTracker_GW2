@@ -412,6 +412,8 @@ class Modele:
             if not stocks or api is None:
                 return n
             st = stocks.get(str(api))
+            if isinstance(st, (int, float)) and api == 1:
+                st = st // 10000  # v11 : le portefeuille rend l'or en cuivre (stockUnite du JSX)
             return max(0, n - st) if isinstance(st, (int, float)) else n
 
         t: dict[str, float] = {}
@@ -475,8 +477,14 @@ class Modele:
         lots = {k: c.brut.get("lot") for k, c in self.composants.items()
                 if isinstance(c.brut.get("lot"), int) and c.brut.get("lot") > 1}
 
+        # v11 : un intermediaire DEJA POSSEDE ne se refabrique pas. Ses enfants
+        # partent de ce qui manque (besoin - stock), plus du besoin brut : avec
+        # 1 Gift of Bones sur 2, les os affichaient 500/100/100/200 au lieu de
+        # 250/50/50/100 (signale par Antoine, 29/12). Le composant garde son
+        # total (le deja-acquis ne bouge pas), seuls ses enfants baissent. Sans
+        # `stocks`, `manque` est neutre. Meme regle cote JSX (v311).
         def fabrications(k):
-            v = t.get(k, 0)
+            v = manque(k, t.get(k, 0))
             return math.ceil(v / lots[k] - 1e-9) if k in lots else v
 
         pose: dict[str, float] = {}
@@ -495,9 +503,10 @@ class Modele:
                         o = ch.retenue(x, selection)
                         if o in satisfaits or o not in self.composants:
                             continue  # v8 : VOIE_LIBRE ne coute rien
-                        n = t[x]
-                        if self.composants[o].brut.get("kind") == "purchase":
-                            n = manque(x, n)
+                        # v11 : toute option paie ce qui manque, achat ou non
+                        # (v8 ne le faisait que pour un achat) -- meme regle
+                        # que les aretes ci-dessus.
+                        n = manque(x, t[x])
                         if n:
                             apport[o] = apport.get(o, 0) + ch.qty * n
             bouge = False

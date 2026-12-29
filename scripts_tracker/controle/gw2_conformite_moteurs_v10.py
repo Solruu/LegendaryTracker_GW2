@@ -145,6 +145,22 @@ def main() -> int:
         print(f"  {nom} / stocks partiels : {n} totaux compares, {len(e)} ecart(s)")
         total_compares += n
         total_ecarts += [(nom + " / stocks",) + x for x in e]
+    # v10 : un intermediaire DEJA POSSEDE ne se refabrique pas (moteur v11 /
+    # JSX v311) : ses enfants partent de besoin - stock. On donne un stock a
+    # chaque composant qui a des enfants et un apiId -- la moitie de son
+    # besoin sur Conflux (cas signale : 1 Gift of Bones sur 2), 1 sinon.
+    parents = {k for c in m.composants.values() for k in c.qty if k in m.composants}
+    t_cfx = m.totaux("conflux") if "conflux" in m.cibles else {}
+    stocks_inter = dict(stocks)
+    for k in parents:
+        api = m.composants[k].brut.get("apiId")
+        if isinstance(api, int) and api > 1:
+            stocks_inter[str(api)] = int((t_cfx.get(k) or 2) // 2) or 1
+    for nom, faites in situations(m):
+        n, e = une_passe(m, sources, faites, None, None, stocks_inter)
+        print(f"  {nom} / intermediaires possedes ({len(parents)}) : {n} totaux compares, {len(e)} ecart(s)")
+        total_compares += n
+        total_ecarts += [(nom + " / intermediaires",) + x for x in e]
     # v9 : EXEMPLAIRES (moteur v10 / JSX v309). Chaque legendaire non unique
     # (armory_max_count > 1) demande tour a tour [1, 1] et [0, 2], avec les
     # stocks partiels : le second exemplaire ne refait ni collection ni
