@@ -161,6 +161,16 @@ def main() -> int:
         print(f"  {nom} / intermediaires possedes ({len(parents)}) : {n} totaux compares, {len(e)} ecart(s)")
         total_compares += n
         total_ecarts += [(nom + " / intermediaires",) + x for x in e]
+    # v11 : ACHATS UNIQUES chaines (moteur v12 / JSX v312) : le Commander's
+    # Compendium compte (300 po + 250 insignes) tant qu'il n'est pas acquis,
+    # puis sort du total avec ce qui le compose. On rejoue tout avec chaque
+    # achat unique coche.
+    uniques = sorted(k for k, c in m.composants.items() if c.brut.get("kind") == "account_unlock")
+    for nom, faites in situations(m):
+        n, e = une_passe(m, sources, faites, None, None, None, None, uniques)
+        print(f"  {nom} / achats uniques acquis ({len(uniques)}) : {n} totaux compares, {len(e)} ecart(s)")
+        total_compares += n
+        total_ecarts += [(nom + " / achats uniques",) + x for x in e]
     # v9 : EXEMPLAIRES (moteur v10 / JSX v309). Chaque legendaire non unique
     # (armory_max_count > 1) demande tour a tour [1, 1] et [0, 2], avec les
     # stocks partiels : le second exemplaire ne refait ni collection ni
@@ -194,7 +204,7 @@ def main() -> int:
     return 1
 
 
-def une_passe(m, sources, faites, pieces=None, perimetres=None, stocks=None, copies=None) -> tuple:
+def une_passe(m, sources, faites, pieces=None, perimetres=None, stocks=None, copies=None, acquis=None) -> tuple:
     """`perimetres` (v5) : [(cible, [cle])] — chaque collection seule, moteur
     restreint a ses `cost` (`perimetre`, moteur v6 / JSX v261)."""
 
@@ -204,7 +214,8 @@ const ARMOR_PIECE_COUNT = 6;
 const ARMOR_IDS = ["perfected_envoy","obsidian","triumphant_hero","ardent_glorious"];
 const ARMOR_SLOTS = ["helm", "shoulders", "chest", "gloves", "legs", "boots"];
 const ARMOR_WEIGHT_KEY = "gw2_armor_weights_v1";
-const localStorage = { getItem: (k) => (k === "gw2_gt_stocks" && STOCKS) ? JSON.stringify(STOCKS) : null, setItem: () => {} };
+const localStorage = { getItem: (k) => (k === "gw2_gt_stocks" && STOCKS) ? JSON.stringify(STOCKS)
+                                      : (k === "gw2_feuilles_acquises" && ACQUIS) ? JSON.stringify(ACQUIS) : null, setItem: () => {} };
 const ALT_KEY = "gw2_cad_alt_v1";
 const ALT_GROUPS = SOURCES_DB?.alt_groups ?? {};
 const SOURCES_ALIAS = { prismatic: "prismatic_champions_regalia", upgrades: "upgrades_combined" };
@@ -233,7 +244,8 @@ console.log(JSON.stringify(out));
         f"const PIECES = {json.dumps(pieces)};\n"
         f"const PERIM = {json.dumps(perimetres)};\n"
         f"const STOCKS = {json.dumps(stocks)};\n"
-        f"const COPIES = {json.dumps(copies)};\n" + harnais, encoding="utf-8")
+        f"const COPIES = {json.dumps(copies)};\n"
+        f"const ACQUIS = {json.dumps({k: True for k in (acquis or ())} or None)};\n" + harnais, encoding="utf-8")
     try:
         r = subprocess.run(["node", str(script)], capture_output=True, text=True)
     finally:
@@ -265,7 +277,7 @@ console.log(JSON.stringify(out));
                       collections_faites=faites,
                       poids_par_emplacement=poids_par_emplacement,
                       pieces_restantes=pieces, perimetre=perim, stocks=stocks,
-                      copies=None if perim else copies)
+                      copies=None if perim else copies, acquis=acquis)
         js = dict(cote_js.get(cible + "|" + ",".join(perim) if perim else cible) or {})
         for cid in set(py) | set(js):
             a, b = py.get(cid, 0), js.get(cid, 0)

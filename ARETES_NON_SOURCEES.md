@@ -1,6 +1,6 @@
 # Aretes non sourcees
 
-Source : `gw2_sources_v482.json`. **33 aretes** sur 23 parents dont les captures lisent la composition,
+Source : `gw2_sources_v483.json`. **34 aretes** sur 24 parents dont les captures lisent la composition,
 mais qui ne proposent pas cette arete. A lire page en main : seconde recette,
 cout en or, ambiguite de nom, ou arete fausse (le cas du cube et du Gift of
 Research, retire le 04/10).
@@ -14,7 +14,8 @@ Research, retire le 04/10).
 | `alembic_apparatus` | `gold_coin` | 10 | magnetite_shard 100 |
 | `banner_pennon` | `recipe_banner_pennon` | 1 | bolt_of_gossamer 5, glob_of_ectoplasm 5, olmakhan_latigo_strap 5, spool_of_gossamer_thread 100 |
 | `bottle_of_coconut_milk` | `karma` | 249 | difluorite_crystal 1 |
-| `commanders_wings_of_war` | `badge_of_honor` | 250 | skirmish_claim_ticket 875 |
+| `commanders_compendium` | `gold_coin` | 300 | badge_of_honor 250 |
+| `commanders_wings_of_war` | `commanders_compendium` | 1 | skirmish_claim_ticket 875 |
 | `concentrated_chromatic_sap` | `gold_coin` | 250 | chromatic_sap 500 |
 | `concentrated_chromatic_sap` | `karma` | 300000 | chromatic_sap 500 |
 | `gift_of_the_exalted` | `gold_coin` | 1 | lump_of_aurillium 500 |

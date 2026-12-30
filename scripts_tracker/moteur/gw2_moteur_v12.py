@@ -288,7 +288,8 @@ class Modele:
                perimetre=None,
                stocks: dict | None = None,
                copies: dict | None = None,
-               _sans_etapes: bool = False):
+               _sans_etapes: bool = False,
+               acquis=None):
         """Ce que le tracker AFFICHE pour une cible : cles a plat plus cascade.
 
         `pieces_restantes` : {armure: n}, le nombre de pieces d'un set qu'il
@@ -341,11 +342,11 @@ class Modele:
             parts = []
             if premier:
                 parts.append((1, dict(collections_faites=collections_faites,
-                                      stocks=stocks)))
+                                      stocks=stocks, acquis=acquis)))
             if supp:
                 parts.append((supp, dict(collections_faites=None,
                                          stocks=None if premier else stocks,
-                                         _sans_etapes=True)))
+                                         _sans_etapes=True, acquis=acquis)))
             for k, kw in parts:
                 a, b = self.totaux(cible, selection, True,
                                    poids_par_emplacement=poids_par_emplacement,
@@ -370,7 +371,7 @@ class Modele:
                 for cid, v in self.totaux(sous, selection, False,
                                           collections_faites,
                                           poids_par_emplacement,
-                                          pieces_restantes).items():
+                                          pieces_restantes, acquis=acquis).items():
                     t[cid] = t.get(cid, 0) + v * n
             return (t, {}) if detail else t
 
@@ -401,6 +402,16 @@ class Modele:
         mults = {"": n_simple, "__per_piece": n, "__onetime": 1 if n > 0 else 0,
                  "__per_unit": 1, "__full_set": 1 if n == PIECES else n / PIECES}
         satisfaits = self._satisfaits(cible, collections_faites)
+        # v12 : ACHATS UNIQUES PAR COMPTE (kind `account_unlock`) chaines par
+        # `qty` -- le Commander's Compendium (300 po + 250 insignes) sous
+        # Commander's Wings of War. Ils comptent tant qu'ils ne sont pas acquis
+        # (`acquis` : coche a la main, ou tag de commandant lu sur le compte),
+        # puis sortent du total avec tout ce qui les compose, comme un
+        # composant satisfait par une etape. Un exemplaire supplementaire ne
+        # les repaie jamais : ils servent le compte, pas l'objet. Meme regle
+        # cote JSX (v312).
+        uniques = {k for k, c in self.composants.items() if c.brut.get("kind") == "account_unlock"}
+        satisfaits = satisfaits | (uniques if _sans_etapes else (uniques & set(acquis or ())))
 
         # v8 : une option d'ACHAT ne paie que ce qui manque. `stocks` est la
         # forme du JSX ({apiId: quantite}) ; absent, rien n'est deduit et le

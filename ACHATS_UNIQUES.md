@@ -14,6 +14,13 @@ recettes de Forge mystique achetées » — n'en est pas une : voir la section
    qui demande le même don ne la repaie pas.
 2. **Le Commander Tag** — prérequis de `commanders_wings_of_war`. Un achat,
    définitif. Antoine ne l'a pas encore.
+   **30/12/2026 : chaîné dans l'arbre** (sources v483, moteur v12, JSX v312).
+   `commanders_compendium` → `commanders_wings_of_war` (×1), avec 300 `gold_coin`
+   et 250 `badge_of_honor` en enfants. Il compte dans les totaux tant qu'il
+   n'est pas acquis — case du panneau, ou tag lu sur le compte (`/v2/account`,
+   `commander`) — puis sort avec ses enfants. Possible parce qu'une seule cible
+   le demande (Warbringer) : le compter par arête ne le duplique pas. Les
+   feuilles de recette, partagées entre légendaires, restent hors arêtes.
 
 ## Pourquoi ce n'est pas juste une ligne de plus dans `qty`
 

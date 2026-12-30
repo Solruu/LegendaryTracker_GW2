@@ -1273,7 +1273,7 @@ const LEGENDARIES = {
     color: "#f87171",
     colorDim: "rgba(248,113,113,0.15)",
     icon: "WB",
-    description: { fr: "Dos légendaire — exclusif Monde contre Monde (+ skin de planeur)", en: "Legendary Back item — World vs World exclusive (+ glider skin)" },
+    description: { fr: "Dos légendaire — Monde contre Monde, plus 5 Mist Core Fragments à prendre en JcJ (+ skin de planeur)", en: "Legendary Back item — World vs World, plus 5 Mist Core Fragments earned in PvP (+ glider skin)" },
     resetType: "weekly",
     requirementNoteKey: "wb_req_note",
     currencies: [
@@ -1286,7 +1286,7 @@ const LEGENDARIES = {
     metas: [],
     requirements: {
       unit: { fr: "dos", en: "back" }, unitTotal: 1, cible: "warbringer",
-      note: { fr: "⚠ Prérequis bloquants : rang McM 350 et tag de commandant (300 po) pour acheter le 4e Wings of War.", en: "⚠ Hard prerequisites: WvW rank 350 and a commander tag (300 g) to buy the 4th Wings of War." },
+      note: { fr: "⚠ Prérequis bloquants : rang McM 350 et tag de commandant (300 po + 250 insignes, compté dans les totaux tant qu'il n'est pas acquis) pour acheter le 4e Wings of War. ⚠ Les 5 Mist Core Fragments ne s'obtiennent qu'en JcJ (piste Glorious).", en: "⚠ Hard prerequisites: WvW rank 350 and a commander tag (300 g + 250 badges, counted in the totals until owned) to buy the 4th Wings of War. ⚠ The 5 Mist Core Fragments come from PvP only (Glorious track)." },
       lines: [
         { icon: "🎟", label: { fr: "Skirmish Claim Tickets", en: "Skirmish Claim Tickets" }, curKey: "tickets",
           detail: { fr: "4 Wings of War (2 450) + composants · plafond 365/semaine + ~90 via les hebdos McM", en: "4 Wings of War (2,450) + components · 365/week cap + ~90 from WvW weeklies" } },
@@ -1297,6 +1297,9 @@ const LEGENDARIES = {
       ],
     },
     wvwActivities: [
+      { id: "glorious_pvp", name: { fr: "Piste de récompenses JcJ « Glorious » (Mist Core Fragments)", en: "PvP 'Glorious' Reward Track (Mist Core Fragments)" }, icon: "PV",
+        limit: { fr: "JcJ uniquement · Glorious Armor Box en fin de piste : 1 fragment garanti + 1 au choix (au lieu d'une pièce d'armure) → 3 pistes pour 5", en: "PvP only · Glorious Armor Box at the end of the track: 1 guaranteed fragment + 1 by choice (instead of an armor piece) → 3 tracks for 5" }, resetDay: "Répétable",
+        tip: { fr: "Seule source des 5 Mist Core Fragments de Warbringer : la piste n'existe qu'en JcJ, pas en McM (mist_core_fragment / Glorious Armor Box, wiki). La faire tourner pendant tes parties classées.", en: "Only source of Warbringer's 5 Mist Core Fragments: the track exists in PvP only, not WvW (Mist Core Fragment / Glorious Armor Box, wiki). Run it during your ranked games." } },
       { id: "skirmish", name: { fr: "Piste de récompenses d'escarmouche", en: "Skirmish Reward Track" }, icon: "SR",
         limit: { fr: "365 tickets/semaine", en: "365 tickets/week" }, resetDay: "Lundi",
         tip: { fr: "Source principale de tickets. Maintenir une participation Gold+ pour maximiser les pips.", en: "Main ticket source. Maintain Gold+ participation to maximize pips." } },
@@ -2494,6 +2497,10 @@ function ArbreComposants({ calc, stocks, NX, NXS, couleur }) {
     // au prorata de la branche -- `parts` vient du meme calcul que les totaux.
     const part = calc?.parts?.[id];
     const n = fab(id, typeof part === "number" ? q * part : q);
+    // Libelle « N fabrication(s) » : seulement quand la recette produit par
+    // lot. v311 l'affichait des que le stock reduisait la branche (« 0
+    // craft(s) » sur toute ligne couverte, signale par Antoine le 30/12).
+    const nLot = fab(id, q);
     return (
       <div>
         <div onClick={() => kids.length && basculer(cle, niv, ok)}
@@ -2507,7 +2514,7 @@ function ArbreComposants({ calc, stocks, NX, NXS, couleur }) {
             {choisi && <span title={NX({ fr: "Option retenue d'un choix", en: "Chosen option" })} style={{ marginRight: 4, opacity: 0.6 }}>⇄</span>}
             {nom(id)}
             {tp && <span style={{ marginLeft: 6, fontSize: fs(8), padding: "0 4px", borderRadius: 2, color: tp === "tp" ? "#c9a227" : "rgba(226,201,126,0.45)", border: `1px solid ${tp === "tp" ? "#c9a22755" : "rgba(226,201,126,0.18)"}` }}>{tp === "tp" ? NX({ fr: "comptoir", en: "TP" }) : NX({ fr: "lié", en: "bound" })}</span>}
-            {n !== q && <span style={{ marginLeft: 6, fontSize: fs(9), opacity: 0.5 }}>{NX({ fr: `${fmt(n)} fabrication(s)`, en: `${fmt(n)} craft(s)` })}</span>}
+            {nLot !== q && <span style={{ marginLeft: 6, fontSize: fs(9), opacity: 0.5 }}>{NX({ fr: `${fmt(nLot)} fabrication(s)`, en: `${fmt(nLot)} craft(s)` })}</span>}
           </span>
           <span style={{ fontSize: fs(11), fontFamily: "'Cinzel', serif", whiteSpace: "nowrap", color: ok ? "#4ade80" : "#e2c97e" }}>
             {ok && kids.length > 0 && !ouvert && <span style={{ opacity: 0.55, marginRight: 4 }}>✓</span>}
@@ -2618,12 +2625,17 @@ function AchatsUniques({ totals, NX, acquises, setAcquises, recettesCompte, rece
     .filter(([, c]) => c?.kind === "account_unlock" && c?.enseigne)
     .filter(([, c]) => (totals?.[c.enseigne] ?? 0) > 0)
     .map(([cid, c]) => ({ cid, nom: c.name, don: cc[c.enseigne]?.name ?? c.enseigne,
-                          prix: (c.prix_cuivre ?? 0) / 10000,
-                          // Un deblocage peut aussi coûter une monnaie : le
-                          // compendium de commandant demande 250 insignes
-                          // d'honneur en plus de ses 300 po.
-                          monnaie: Object.entries(c.prix_monnaie ?? {})
-                            .map(([m, n]) => `${n.toLocaleString()} ${NX(cc[m]?.name) ?? m}`),
+                          // v312 : un achat CHAINE (Commander's Compendium) a
+                          // son prix sur ses aretes `qty`, comme le reste de
+                          // l'arbre ; une feuille de recette, sans arete par
+                          // construction, garde `prix_cuivre`.
+                          prix: (() => {
+                            const or = cc.gold_coin?.qty?.[cid];
+                            return typeof or === "number" ? or : (c.prix_cuivre ?? 0) / 10000;
+                          })(),
+                          monnaie: Object.entries(cc)
+                            .filter(([m, x]) => m !== "gold_coin" && x?.kind === "currency" && typeof x?.qty?.[cid] === "number")
+                            .map(([m, x]) => `${x.qty[cid].toLocaleString()} ${NX(x?.name) ?? m}`),
                           // Detectee comme apprise : le compte connait une des
                           // recettes qui produisent ce don.
                           auto: (() => {
@@ -3123,6 +3135,23 @@ function computeGrandTotal(selectedIds, collectionsByLeg, piecesRestantes, perim
     const cible = SOURCES_ALIAS?.[legId] ?? legId;
     for (const { item, faite } of etapesCollections(cible, colls)) {
       if (item?.component && faite) satisfaits.add(item.component);
+    }
+  }
+  // v312 : ACHATS UNIQUES PAR COMPTE (kind `account_unlock`) chaines par `qty`
+  // -- le Commander's Compendium (300 po + 250 insignes) sous Commander's Wings
+  // of War. Ils comptent tant qu'ils ne sont pas acquis, puis sortent du total
+  // avec tout ce qui les compose. Acquis = la case du panneau « Achats uniques »
+  // (gw2_feuilles_acquises), sinon la detection (tag de commandant lu sur le
+  // compte, gw2_commander) -- meme lecture que le panneau. Un exemplaire
+  // supplementaire ne les repaie jamais. Meme regle que le moteur Python v12.
+  {
+    let manuels = {}, commandant = null;
+    try { manuels = JSON.parse(localStorage.getItem("gw2_feuilles_acquises") ?? "null") ?? {}; } catch (_) {}
+    try { commandant = JSON.parse(localStorage.getItem("gw2_commander") ?? "null"); } catch (_) {}
+    for (const [cid, c] of Object.entries(cc)) {
+      if (c?.kind !== "account_unlock") continue;
+      const auto = cid === "commanders_compendium" ? commandant === true : false;
+      if (opts.sansEtapes || (manuels[cid] ?? auto)) satisfaits.add(cid);
     }
   }
   const altGroups = SOURCES_DB?.alt_groups ?? {};
@@ -5394,7 +5423,9 @@ export default function GW2LegendaryTracker() {
   // bon comportement — le compendium de commandant, qui n'est pas une recette,
   // reste coche a la main.
   const [recettesCompte, setRecettesCompte] = useState(null);
-  const [commander, setCommander] = useState(null);
+  const [commander, setCommander] = useState(() => {
+    try { return JSON.parse(localStorage.getItem("gw2_commander") ?? "null"); } catch { return null; }
+  });
   // Extensions lues sur le compte (/v2/account.access). null = jamais lues.
   // `accesApiBrut` : la liste telle que l'API l'a rendue (affichee pour
   // deboguer) ; `accesApi` : la meme, completee des acces implicites.
@@ -5946,7 +5977,11 @@ export default function GW2LegendaryTracker() {
       // Le compendium de commandant n'est pas une recette : /v2/recipes/search
       // rend vide pour lui, il restait donc a cocher a la main. /v2/account
       // porte un booleen `commander`, vrai des qu'un tag est achete.
-      if (typeof data._commander === "boolean") setCommander(data._commander);
+      if (typeof data._commander === "boolean") {
+        setCommander(data._commander);
+        // v312 : le moteur (computeGrandTotal) lit le tag hors de React.
+        try { localStorage.setItem("gw2_commander", JSON.stringify(data._commander)); } catch (_) {}
+      }
       // Les extensions du compte : quand l'API les rend, elles font foi et
       // remplacent toute declaration manuelle (l'ecart est signale a l'ecran).
       if (Array.isArray(data._access)) {
@@ -6431,7 +6466,7 @@ export default function GW2LegendaryTracker() {
     const pieces = isArmorSet ? { [cible]: obsSuivi.liste } : undefined;
     try { return computeGrandTotal([cible], toutesCollections, pieces, undefined, copiesRestantes(armoryRaw)) ?? null; }
     catch (_) { return null; }
-  }, [selectedLeg, toutesCollections, JSON.stringify(obsSuivi.liste), altVersion, gtStocks, armoryRaw]);
+  }, [selectedLeg, toutesCollections, JSON.stringify(obsSuivi.liste), altVersion, gtStocks, armoryRaw, feuillesAcquises, commander]);
   const legTotals = legCalc?.totals ?? null;
   // v298 : membres d'un pack, chacun calcule seul puis multiplie par le nombre
   // voulu -- les racines de l'arbre, comme le fait la fusion du moteur.

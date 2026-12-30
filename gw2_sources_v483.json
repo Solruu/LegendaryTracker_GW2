@@ -5634,7 +5634,7 @@
       "qty": {
         "essence_of_strategy": 1000,
         "certificate_of_honor": 500,
-        "commanders_wings_of_war": 250
+        "commanders_compendium": 250
       },
       "farmable": true,
       "sources": [
@@ -5656,7 +5656,7 @@
       "ref": "arbres de recette complets GW2Efficiency, exports HTML (Antoine 22/08/2026) | wiki Warbringer : Commander's Compendium, prerequis du palier Commander's Wings of War, coute 250 insignes | wiki Conflux, section « Required currencies » : 1 500 insignes et 750 temoignages de Castoran, sans reserve sur la version Infused",
       "needed_for": [
         "certificate_of_honor",
-        "commanders_wings_of_war",
+        "commanders_compendium",
         "essence_of_strategy"
       ]
     },
@@ -7137,9 +7137,12 @@
         {
           "type": "pvp_reward_track",
           "tip": {
-            "fr": "Récompense finale du reward track PvP Glorious. 1 par complétion, avec option d'en prendre une seconde. 6 complétions nécessaires pour un set complet = 6 tracks.",
-            "en": "Final reward of the Glorious PvP Reward Track. 1 per completion, with option to take a second. Need 6 completions for a full set = 6 tracks."
-          }
+            "fr": "JcJ UNIQUEMENT — aucune source en McM. Glorious Armor Box, en fin de piste de récompenses JcJ Glorious : 1 fragment par complétion, avec l'option d'en prendre un second à la place d'une pièce d'armure. Warbringer en demande 5 (3 pistes) ; un set d'armure JcJ, 6.",
+            "en": "PvP ONLY — no WvW source. Glorious Armor Box, at the end of the Glorious PvP reward track: 1 fragment per completion, with the option to take a second instead of an armor piece. Warbringer needs 5 (3 tracks); a PvP armor set, 6."
+          },
+          "checked": "2026-12-30",
+          "verified": true,
+          "ref": "wiki Mist Core Fragment + Glorious Armor Box (Glorious Reward Track, PvP only), lus le 30/12/2026"
         }
       ],
       "kind": "acquire"
@@ -25976,7 +25979,8 @@
         "alembic_apparatus": 10,
         "superior_rune_of_holding": 10,
         "concentrated_chromatic_sap": 250,
-        "patron_of_the_magical_arts_plaque": 250
+        "patron_of_the_magical_arts_plaque": 250,
+        "commanders_compendium": 300
       },
       "needed_for": [
         "ardent_glorious__piece_heavy_boots",
@@ -26024,7 +26028,8 @@
         "alembic_apparatus",
         "superior_rune_of_holding",
         "concentrated_chromatic_sap",
-        "patron_of_the_magical_arts_plaque"
+        "patron_of_the_magical_arts_plaque",
+        "commanders_compendium"
       ],
       "sources": [
         {
@@ -26506,11 +26511,9 @@
       "apiId": 67335,
       "kind": "account_unlock",
       "enseigne": "commanders_wings_of_war",
-      "prix_cuivre": 3000000,
-      "prix_monnaie": {
-        "badge_of_honor": 250
-      },
-      "needed_for": [],
+      "needed_for": [
+        "commanders_wings_of_war"
+      ],
       "sources": [
         {
           "type": "vendor",
@@ -26522,7 +26525,10 @@
       ],
       "ref": "pages Commander's Compendium et Catmander's Compendium capturees le 24/09 : meme prix, la ligne a 150 po exige l'autre compendium",
       "checked": "2026-09-24",
-      "verified": "les deux pages confrontees le 24/09/2026"
+      "verified": "les deux pages confrontees le 24/09/2026",
+      "qty": {
+        "commanders_wings_of_war": 1
+      }
     },
     "gift_of_the_oasis": {
       "name": "Gift of the Oasis",
